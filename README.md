@@ -2,7 +2,7 @@
 
 > **Disclaimer.** Personal project, opinions are my own, not an official Snowflake resource. Verified against public docs on 2026-10-28.
 
-Self-contained, offline HTML pages of the Snowflake AI Data Cloud, plus PNG exports. Every page is a single HTML file with embedded data, styles and scripts: no build step is needed to use it, and it makes no network requests at runtime. Open [`index.html`](index.html) to start: it links the ecosystem map and one topic guide per published topic, with Decide, Build, Learn and Connect tabs on one page.
+Self-contained, offline HTML pages of the Snowflake AI Data Cloud, plus PNG exports. Every page is a single HTML file with embedded data, styles and scripts: no build step is needed to use it, and it makes no network requests at runtime apart from the Cloudflare Web Analytics beacon (page views only, no cookies). Open [`index.html`](index.html) to start: it links the ecosystem map and one topic guide per published topic, with Decide, Build, Learn and Connect tabs on one page.
 
 ## Views
 
