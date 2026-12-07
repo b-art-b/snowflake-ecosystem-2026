@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Agents on Snowflake: Ground First, Chat Later - Topic guide - Snowflake ecosystem 2026</title>
+<meta name="description" content="An agent is only as good as the data it stands on. Ground the answer in governed data, configure the agent, then test it before anyone relies on it.">
+<style>
+:root{color-scheme:light dark;--bg:#f4f8fc;--surface:#fff;--ink:#12283d;--muted:#516579;--line:#d6e3ef;--accent:#086ca1;--soft:#e9f5fc;--shadow:0 12px 34px #14354c0b;--hero:linear-gradient(135deg,#e6f4fc 0%,#f4f8fc 60%)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#091724;--surface:#102333;--ink:#e8f3fb;--muted:#abc0d0;--line:#2b4357;--accent:#7dd3fc;--soft:#17364b;--shadow:0 12px 34px #0002;--hero:linear-gradient(135deg,#0f2a3d 0%,#091724 65%)}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#091724;--surface:#102333;--ink:#e8f3fb;--muted:#abc0d0;--line:#2b4357;--accent:#7dd3fc;--soft:#17364b;--shadow:0 12px 34px #0002;--hero:linear-gradient(135deg,#0f2a3d 0%,#091724 65%)}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+a{color:var(--accent);text-underline-offset:4px}a:hover{text-decoration-thickness:2px}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+.wrap{max-width:1220px;margin:auto;padding:0 clamp(16px,4vw,48px)}
+html[data-width=wide] .wrap{max-width:1920px}
+.controls{display:flex;gap:8px;flex-wrap:wrap}
+@media(max-width:1100px){#width{display:none}}
+.hero{background:var(--hero);border-bottom:1px solid var(--line)}
+.hero .wrap{padding-top:clamp(20px,3vw,32px);padding-bottom:clamp(28px,4vw,48px)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand,.eyebrow{font-size:12px;font-weight:750;letter-spacing:.14em;text-transform:uppercase}
+.brand{color:var(--accent);text-decoration:none}
+button.pill{font:inherit;font-size:13px;font-weight:650;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:100px;padding:10px 16px;cursor:pointer;min-height:44px}
+.eyebrow{color:var(--accent);margin:34px 0 12px}
+h1{font-size:clamp(34px,5.4vw,62px);letter-spacing:-.045em;line-height:1.05;max-width:860px;margin:0 0 18px}
+.hook{max-width:760px;color:var(--muted);font-size:clamp(17px,2vw,20px);margin:0 0 26px}
+.four{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;list-style:none;padding:0;margin:0;max-width:860px;counter-reset:d}
+.four li{counter-increment:d;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:700;font-size:15px;box-shadow:var(--shadow)}
+.four li::before{content:"0" counter(d);display:block;font-size:11px;letter-spacing:.12em;color:var(--accent);font-weight:750}
+.tabbar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.tabbar .wrap{display:flex;gap:6px;align-items:center;padding-top:10px;padding-bottom:10px}
+.tabbar .ti{width:34px;height:14px;flex:none;margin:0 8px 0 2px;vertical-align:middle}.tabbar .ti *{vector-effect:non-scaling-stroke}@media(max-width:700px){.tabbar .ti{display:none}}
+[role=tab]{flex:none;font:inherit;font-weight:700;font-size:15px;color:var(--muted);background:transparent;padding:9px 16px;border-radius:100px;border:1px solid transparent;cursor:pointer;min-height:44px}
+[role=tab] span{opacity:.65;margin-right:7px;font-size:12px;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+[role=tab]:hover{color:var(--accent);background:var(--soft)}
+[role=tab][aria-selected=true]{color:#fff;background:var(--accent);border-color:var(--accent)}
+:root[data-theme=dark] [role=tab][aria-selected=true]{color:#06202f}
+[role=tab][aria-selected=true] span{opacity:.85}
+[role=tabpanel][hidden]{display:none}
+main.wrap{min-height:100vh}
+.panel-nav{display:flex;justify-content:flex-end;margin:40px 0 0;padding-top:24px;border-top:1px solid var(--line)}
+.panel-nav button{font:inherit;font-weight:700;font-size:15px;color:var(--accent);background:var(--soft);border:1px solid var(--line);border-radius:100px;padding:11px 20px;cursor:pointer;min-height:44px}
+.panel-nav button:hover{border-color:var(--accent)}
+.part{padding:40px 0 0}
+.part-head{margin:0 0 32px;max-width:75ch}
+.part-head h2{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.03em;line-height:1.15;margin:0 0 10px;scroll-margin-top:96px}
+.part-head .lead{margin:0;color:var(--muted);font-size:clamp(17px,1.8vw,19px);line-height:1.5}
+.frame{min-width:0}
+footer.site{margin-top:clamp(48px,6vw,80px);border-top:1px solid var(--line);background:var(--surface)}
+footer.site .wrap{padding-top:32px;padding-bottom:40px}
+.next{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-bottom:26px}
+.next a{display:block;text-decoration:none;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:16px 18px;font-weight:700}
+.next a small{display:block;color:var(--muted);font-weight:500;font-size:13px;margin-top:2px}
+.pngs{font-size:13px;color:var(--muted);display:flex;flex-wrap:wrap;gap:6px 16px;margin:0 0 14px}
+.pngs strong{text-transform:uppercase;letter-spacing:.08em;font-size:11px}
+.fine{color:var(--muted);font-size:13px;margin:6px 0}
+.fine nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+@media(max-width:700px){.four{grid-template-columns:repeat(2,minmax(0,1fr))}.tabbar .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding-top:8px;padding-bottom:8px}[role=tab]{padding:6px 2px;font-size:13.5px;border-radius:12px;line-height:1.15;text-align:center}[role=tab] span{display:block;margin:0 0 1px;font-size:10px}.topbar{flex-wrap:nowrap}.brand{font-size:10.5px;letter-spacing:.1em}button.pill{padding:8px 12px;font-size:12px;white-space:nowrap}}
+@media print{.tabbar,button{display:none}[role=tabpanel][hidden]{display:block}}
+</style>
+<!-- Cloudflare Web Analytics -->
+<script type='module' src='https://static.cloudflareinsights.com/beacon.min.js'
+data-cf-beacon='{"token": "ace600dd0d3d44d19b8be38e88087bbe"}'></script>
+<!-- End Cloudflare Web Analytics -->
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<div class="topbar"><a class="brand" href="../index.html">Snowflake ecosystem / 2026</a><div class="controls"><button type="button" class="pill" id="width" aria-pressed="false">Wide view</button><button type="button" class="pill" id="theme" hidden>Use dark theme</button></div></div>
+<p class="eyebrow">Topic guide &middot; Week 4 &middot; Tue, Dec 8, 2026</p>
+<h1>AI Agents on Snowflake: Ground First, Chat Later</h1>
+<p class="hook">An agent is only as good as the data it stands on. Ground the answer in governed data, configure the agent, then test it before anyone relies on it.</p>
+<ol class="four" aria-label="The four decisions"><li>What grounds the answer</li><li>Which agent surface</li><li>How it is governed</li><li>How it is tested</li></ol>
+</div></header>
+<div class="tabbar"><div class="wrap" role="tablist" aria-label="Topic guide sections"><button type="button" role="tab" id="tab-decide" data-tab="decide" aria-controls="panel-decide" aria-selected="false" tabindex="-1"><span>01</span><svg class="ti" viewBox="0 0 280 62" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="m140 1 23 15-23 15-23-15zM117 16H45v22M163 16h72v22"/><rect x="12" y="38" width="66" height="23" rx="6"/><rect x="202" y="38" width="66" height="23" rx="6"/></svg>Decide</button><button type="button" role="tab" id="tab-build" data-tab="build" aria-controls="panel-build" aria-selected="false" tabindex="-1"><span>02</span><svg class="ti" viewBox="0 0 280 62" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="13" width="70" height="36" rx="7"/><rect x="105" y="13" width="70" height="36" rx="7"/><rect x="209" y="13" width="70" height="36" rx="7"/><path d="M77 31h21m-6-6 6 6-6 6M181 31h21m-6-6 6 6-6 6"/></svg>Build</button><button type="button" role="tab" id="tab-learn" data-tab="learn" aria-controls="panel-learn" aria-selected="false" tabindex="-1"><span>03</span><svg class="ti" viewBox="0 0 280 62" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M25 31h230"/><circle cx="25" cy="31" r="12" fill="var(--tab-dot, transparent)"/><circle cx="102" cy="31" r="12" fill="var(--tab-dot, transparent)"/><circle cx="178" cy="31" r="12" fill="var(--tab-dot, transparent)"/><circle cx="255" cy="31" r="12" fill="var(--tab-dot, transparent)"/><path d="m19 31 4 4 8-9"/></svg>Learn</button><button type="button" role="tab" id="tab-connect" data-tab="connect" aria-controls="panel-connect" aria-selected="false" tabindex="-1"><span>04</span><svg class="ti" viewBox="0 0 280 62" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M35 31 115 13 195 31 245 13M35 31 115 49 195 31 245 49"/><circle cx="35" cy="31" r="8" fill="var(--tab-dot, transparent)"/><circle cx="115" cy="13" r="8" fill="var(--tab-dot, transparent)"/><circle cx="115" cy="49" r="8" fill="var(--tab-dot, transparent)"/><circle cx="195" cy="31" r="8" fill="var(--tab-dot, transparent)"/><circle cx="245" cy="13" r="8" fill="var(--tab-dot, transparent)"/><circle cx="245" cy="49" r="8" fill="var(--tab-dot, transparent)"/></svg>Connect</button></div></div>
+<main class="wrap">
+<section class="part" id="panel-decide" role="tabpanel" aria-labelledby="tab-decide" hidden><div class="part-head"><h2 id="decide-h">What should ground the answer?</h2><p class="lead">Answer one or two questions to see what should ground the answer, with its trade-offs and prerequisites.</p></div><div class="frame"><div id="view-decide"><template shadowrootmode="open"><style>
+:host{color-scheme:light dark;--sf:#29B5E8;--bg:light-dark(#f4f7fb,#0b1220);--surface:light-dark(#fff,#111a2e);--ink:light-dark(#0f172a,#f8fafc);--muted:light-dark(#475569,#a9b7cb);--border:light-dark(#dbe3ee,#2a3951)}
+*{box-sizing:border-box}.view-body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,system-ui,"Segoe UI",sans-serif;line-height:1.5}.shell{max-width:1200px;margin:auto;padding:clamp(12px,2.4vw,28px)}.topline{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}.topline a{font-size:12px}.tabs{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;position:relative;padding:4px 4px 8px;margin-bottom:8px}button{font:inherit;cursor:pointer;color:var(--ink)}.tabs button{flex:0 0 auto;white-space:nowrap;padding:10px 18px;font-size:14px;border-radius:999px;background:var(--surface);border:1px solid var(--border)}.tabs button[aria-selected="true"]{background:light-dark(#d9f2fc,#14374b);border-color:var(--sf);font-weight:700}:focus-visible{outline:3px solid var(--sf);outline-offset:3px}[hidden]{display:none!important}.sheet{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:clamp(16px,2.4vw,28px)}header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding-bottom:22px}.eyebrow{font-size:10px;letter-spacing:1.3px;font-weight:750;color:var(--muted);margin:0 0 8px}h2{font-size:clamp(28px,3.5vw,42px);letter-spacing:-1px;line-height:1.15;margin:0}.subtitle{font-size:15px;color:var(--muted);margin:10px 0 0}.badge{font-weight:800;font-size:18px;border:1px solid var(--sf);border-radius:12px;padding:10px;color:light-dark(#126486,#69d3f8);background:light-dark(#d9f2fc,#14374b)}.workspace{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.35fr);gap:24px;align-items:start}.decision{background:light-dark(#f8fafc,#0f1729);border:1px solid var(--border);border-radius:14px;padding:18px}fieldset{padding:0;margin:0;border:0;min-width:0}legend{font-size:15px;font-weight:700;margin-bottom:12px;line-height:1.5}.step{display:inline-block;color:light-dark(#126486,#69d3f8);font-size:11px;margin-right:6px}.choices{display:grid;gap:8px}.choice{padding:12px 14px;text-align:left;border:1px solid var(--border);border-left:3px solid transparent;border-radius:9px;background:var(--surface);width:100%}.choice strong{font-size:14px;display:block}.choice span{font-size:12px;display:block;color:var(--muted);margin-top:4px}.choice[aria-pressed="true"]{border-color:var(--c);border-left-width:3px;background:light-dark(color-mix(in srgb,var(--c) 8%,#fff),color-mix(in srgb,var(--c) 13%,#111a2e))}.choice[aria-pressed="true"] strong::after{content:" / selected";font-size:10px;font-weight:650;color:var(--muted)}.connector{display:block;width:2px;height:22px;margin-left:18px;background:var(--c)}.hint{font-size:11px;color:var(--muted);margin:14px 0 0}.routes{margin-top:20px;border-top:1px dashed var(--border);padding-top:14px}.routes h3{font-size:12px;margin:0 0 8px}.routes ul{margin:0;padding-left:16px}.routes li{font-size:11px;color:var(--muted);margin:7px 0}.trace{font-size:12px;padding:10px 14px;margin:0 0 12px;border:1px solid var(--border);border-radius:9px;color:var(--muted);background:light-dark(#f8fafc,#0f1729)}.outcome{border:1px solid var(--border);border-top:4px solid var(--c);border-radius:14px;padding:20px}.outcome h3{font-size:25px;line-height:1.2;letter-spacing:-.4px;margin:0 0 12px}.why{font-size:14px;margin:0 0 18px}.detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;border-top:1px solid var(--border);padding-top:16px}h4{font-size:12px;margin:0 0 6px}.detail-grid p,.next p{font-size:12px;line-height:1.65;color:var(--muted);margin:0}.components{display:grid;gap:10px;margin:18px 0}.component{border:1px solid var(--border);border-left:3px solid var(--c);border-radius:9px;padding:12px}.component h4{display:flex;align-items:center;gap:8px;font-size:14px;margin:0 0 8px}.icon{width:24px;height:24px;flex:none;color:var(--c)}svg{max-width:100%}.links{display:flex;flex-wrap:wrap;gap:14px}a{color:light-dark(#14658a,#71d2f5);font-weight:650;text-underline-offset:3px;font-size:12px}.nolab{font-size:12px;color:var(--muted)}.lab{font-size:10px;color:var(--muted);margin:8px 0 0}.next{padding:12px;background:light-dark(#edf7fc,#102737);border-radius:8px}.evidence{margin:16px 0 0;font-size:10px;color:var(--muted)}.evidence a,footer a{font-size:10px}.caution{margin-top:22px;border-left:3px solid var(--sf);padding:12px 14px;background:light-dark(#edf7fc,#102737);border-radius:0 8px 8px 0;font-size:12px;color:var(--muted)}footer{font-size:10px;color:var(--muted);margin-top:16px}footer p{margin:8px 0}.workspace>*,header>div,.component span{min-width:0}.sheet{overflow-wrap:anywhere}.sr-only{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+@media(max-width:760px){.workspace,.detail-grid{grid-template-columns:1fr}.workspace{gap:16px}.sheet{border-radius:14px}.tabs button{padding:9px 12px;font-size:12px}.decision,.outcome{padding:16px}.badge{font-size:14px;padding:8px}.eyebrow{font-size:9px}header{padding-bottom:18px}.detail-grid{gap:14px}}
+@media print{.tabs,.topline{display:none}}
+
+:host{display:block;color-scheme:inherit;--link:light-dark(#0b6690,#7dd3fc);--btn:light-dark(#086ca1,#7dd3fc);
+  --btn-ink:light-dark(#fff,#06202f);--tint:light-dark(#eef6fb,#132a3b);--ok:light-dark(#15803d,#4ade80)}
+.view-body{background:transparent;color:var(--ink);font-family:inherit;font-size:16px;line-height:1.55}
+.shell{max-width:none;margin:0;padding:0}
+.tabs,.topline,nav[aria-label="Relationship views"] #tabs,#theme{display:none!important}
+.sheet,.blueprint{background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
+.sheet > header,.blueprint > header{display:none}
+#sheet > header{display:block;margin:0 0 8px}#sheet > header .eyebrow,#heading{display:none}
+a{color:var(--link);font-size:inherit}
+:focus-visible{outline:3px solid var(--link);outline-offset:3px;border-radius:6px}
+.eyebrow{font-size:13px;letter-spacing:.08em}
+/* Disclosure: secondary detail stays one click away. */
+details.more{border-top:1px solid var(--border);margin:16px 0 0}
+details.more > summary{display:block;position:relative;min-height:44px;padding:11px 0 11px 25px;cursor:pointer;
+  list-style:none;font-size:15px;font-weight:650;line-height:1.45;color:var(--ink)}
+details.more > summary::-webkit-details-marker{display:none}
+details.more > summary::before{content:"";position:absolute;left:4px;top:18px;width:8px;height:8px;color:var(--link);
+  border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+details.more[open] > summary::before{transform:rotate(45deg);top:15px}
+details.more > summary:hover{color:var(--link)}
+details.more > summary .count{font-weight:500;color:var(--muted);font-size:14px;margin-left:6px}
+details.more > .body{padding:0 0 8px 25px}
+details.more > .body p,details.more > .body li{font-size:15px;line-height:1.55;color:var(--muted);margin:0 0 10px;max-width:75ch}
+details.more > .body strong{color:var(--ink)}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 22px;border-radius:999px;
+  background:var(--btn);color:var(--btn-ink)!important;font-size:16px!important;font-weight:700;text-decoration:none!important}
+.btn-primary:hover{filter:brightness(1.08)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border:1px solid var(--border);
+  border-radius:999px;font-size:14px;font-weight:650;text-decoration:none;background:var(--surface)}
+.links a:hover{border-color:var(--link)}
+.caution{font-size:15px;line-height:1.55;color:var(--muted);margin:24px 0;padding:14px 18px;border-radius:0 12px 12px 0}
+.view-body footer{font-size:13px;line-height:1.6;color:var(--muted)}
+@media(max-width:700px){.links a{min-height:44px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+.workspace{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px}
+.decision{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:24px;
+  box-shadow:0 10px 30px light-dark(#14354c0d,#0003)}
+.decision > .eyebrow,.outcome .eyebrow{color:var(--link);margin:0 0 10px}
+legend{font-size:19px;line-height:1.35;margin-bottom:16px}
+.step{font-size:13px;font-weight:800;color:var(--link);margin-right:8px}
+.choices{gap:10px}
+.choice{position:relative;min-height:60px;padding:14px 16px 14px 50px;border:1.5px solid var(--border);border-radius:12px;
+  background:var(--surface);transition:border-color .15s,background-color .15s}
+.choice::before{content:"";position:absolute;left:17px;top:17px;width:18px;height:18px;border-radius:50%;
+  border:2px solid light-dark(#94a3b8,#64748b);background:var(--surface)}
+.choice:hover{border-color:var(--link)}
+.choice[aria-pressed="true"]{border-color:var(--c);border-left-width:1.5px;
+  background:light-dark(color-mix(in srgb,var(--c) 10%,#fff),color-mix(in srgb,var(--c) 16%,#111a2e))}
+.choice[aria-pressed="true"]::before{border-color:var(--c);background:var(--c);box-shadow:inset 0 0 0 3px var(--surface)}
+.choice[aria-pressed="true"] strong::after{content:none}
+.choice strong{font-size:16px;line-height:1.35}
+.choice span{font-size:14px;line-height:1.45}
+.connector{height:20px;margin-left:26px}
+.hint{font-size:14px;margin:16px 0 0}
+details.routes ul{margin:0;padding:0 0 8px 25px}
+details.routes li{font-size:14px;line-height:1.5;color:var(--muted);margin:8px 0}
+.trace{font-size:14px;padding:10px 14px;margin:0 0 14px;border-radius:10px;background:var(--tint);border-color:transparent;color:var(--ink)}
+.outcome{border:1px solid var(--border);border-top:5px solid var(--c);border-radius:18px;padding:26px 28px;background:var(--surface);
+  box-shadow:0 14px 36px light-dark(#14354c14,#0005)}
+.outcome h3{font-size:clamp(24px,2.6vw,30px);line-height:1.2;margin:0 0 12px}
+.why{font-size:17px;line-height:1.55;margin:0 0 20px;max-width:75ch}
+h4{font-size:15px;margin:0 0 6px}
+.detail-grid{gap:24px;padding-top:20px}
+.detail-grid p,.next p{font-size:15px;line-height:1.6}
+.components{gap:0;margin:20px 0}
+.component{border:0;border-top:1px solid var(--border);border-radius:0;padding:16px 0 0;margin-top:4px}
+.component h4{font-size:16px}
+.lab,.nolab{font-size:14px;line-height:1.5;margin:10px 0 0}
+.next{padding:16px 18px;border-radius:12px;background:var(--tint)}
+.evidence{font-size:13px;line-height:1.6;margin:18px 0 0}
+.evidence a,footer a{font-size:13px}
+details.foot > .body p{font-size:14px}
+@media(max-width:760px){.workspace{grid-template-columns:1fr;gap:20px}.decision,.outcome{padding:18px}
+  .choice{min-height:56px;padding:12px 14px 12px 46px}.choice::before{left:15px;top:15px}legend{font-size:18px}}
+</style><div class="view-body"><!-- Icons: Lucide v1.72.0 (https://lucide.dev), lucide-static npm package.
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+-->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-cortex" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol><symbol id="i-secure-data" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" /><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /><path d="m2 2 20 20" /></symbol><symbol id="i-sql-analysts" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></symbol></svg>
+<main class="shell"><div class="topline"><a href="../ecosystem-map/snowflake-ecosystem-2026.html">Explore the ecosystem map</a></div><nav class="tabs" role="tablist" aria-label="Decision guides"><button type="button" role="tab" id="tab-ai" aria-controls="ai" aria-selected="false" tabindex="-1" data-guide="ai">AI grounding</button></nav><section class="guide" id="ai" role="tabpanel" aria-labelledby="tab-ai" tabindex="0" style="--c:#ef4444" hidden><div class="sheet"><header><div><p class="eyebrow">SNOWFLAKE AI DATA CLOUD / DECISION GUIDE</p><h2>What should ground the answer?</h2><p class="subtitle">Start with the evidence the question needs, not the chat interface.</p></div><span class="badge">2026</span></header><div class="workspace"><div class="decision"><p class="eyebrow">CHOOSE YOUR GOAL</p><fieldset><legend><span class="step">01</span> Which evidence must the answer use?</legend><div class="choices"><button type="button" class="choice" data-level="root" data-choice="structured" aria-pressed="false"><strong>Structured business data</strong><span>Metrics, relationships and SQL calculations.</span></button><button type="button" class="choice" data-level="root" data-choice="documents" aria-pressed="false"><strong>Documents / text</strong><span>Relevant passages and retrieved context.</span></button><button type="button" class="choice" data-level="root" data-choice="both" aria-pressed="false"><strong>Both evidence types</strong><span>Combine analytical results and document context.</span></button></div></fieldset><p class="hint">Select a goal to follow its branch. Changing the first answer resets its follow-up.</p><details class="more routes"><summary>Other routes in this guide <span class="count">(3)</span></summary><div><ul><li>Structured business data <span aria-hidden="true">&#8594;</span> <strong>Semantic Views / Cortex Analyst</strong></li><li>Documents / text <span aria-hidden="true">&#8594;</span> <strong>Cortex Search</strong></li><li>Both evidence types <span aria-hidden="true">&#8594;</span> <strong>Cortex Agents + both grounding tools</strong></li></ul></div></details></div><div class="answer"><p class="trace" aria-label="Selected decision path"></p><div class="outcomes"><article class="outcome" data-result="structured" hidden><p class="eyebrow">FIRST-PASS RECOMMENDATION</p><h3>Semantic Views / Cortex Analyst</h3><p class="why">Your questions ask for metrics, joins or aggregations over structured tables. Semantic Views define business meaning; Analyst uses it to generate SQL.</p><div class="detail-grid"><div><h4>Tradeoffs &amp; boundaries</h4><p>This is analytical grounding, not document retrieval. Validate generated SQL and business definitions. The Analyst docs recommend transitioning to Cortex Agents. Expedition 2026: Business Ontology, part of Horizon Context in Horizon Catalog, public preview soon; Cortex Sense, public preview soon; both announced, not yet in the public docs.</p></div><div><h4>Scope &amp; prerequisites</h4><p>Curate metrics and relationships, test representative questions and verify semantic-view/data access plus compute and API authentication requirements.</p></div></div><div class="components"><article class="component" data-component="Semantic Views &amp; Cortex Analyst" style="--c:#ef4444"><h4><svg class="icon" aria-hidden="true"><use href="#i-sql-analysts"></use></svg><span>Semantic Views &amp; Cortex Analyst</span></h4><div class="links"><a href="https://docs.snowflake.com/en/user-guide/views-semantic/overview" target="_blank" rel="noopener noreferrer" title="Semantic Views &amp; Cortex Analyst">Docs</a><a href="https://www.snowflake.com/en/developers/guides/snowflake-semantic-view/" target="_blank" rel="noopener noreferrer" title="Getting Started with Semantic View">Hands-on</a></div><p class="lab"><strong>Lab scope:</strong> Semantic View setup lab, not a complete Analyst application or agent integration.</p></article></div><div class="next"><h4>Try this next</h4><p>Begin with the Semantic View lab, test known business questions, then select the delivery/orchestration experience.</p></div><p class="evidence"><strong>Decision evidence:</strong> <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst" target="_blank" rel="noopener noreferrer" title="">Analyst: structured data and semantics</a> / <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents" target="_blank" rel="noopener noreferrer" title="">Agents: configured tools and orchestration</a></p></article><article class="outcome" data-result="documents" hidden><p class="eyebrow">FIRST-PASS RECOMMENDATION</p><h3>Cortex Search</h3><p class="why">Your questions need relevant passages from documents or other text. Search provides retrieval grounding for RAG and enterprise search.</p><div class="detail-grid"><div><h4>Tradeoffs &amp; boundaries</h4><p>Retrieval is not the full answer-generation application. Plan text preparation, index freshness and retrieval evaluation; do not treat top matches as exhaustive SQL aggregates.</p></div><div><h4>Scope &amp; prerequisites</h4><p>Prepare searchable text and source identifiers; validate source-query/change-tracking requirements, embedding availability, refresh compute and service grants. Search uses owner&#x27;s rights: review what indexed content a service user can retrieve.</p></div></div><div class="components"><article class="component" data-component="Cortex Search" style="--c:#eab308"><h4><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><span>Cortex Search</span></h4><div class="links"><a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview" target="_blank" rel="noopener noreferrer" title="Cortex Search">Docs</a><a href="https://www.snowflake.com/en/developers/guides/ask-questions-to-your-own-documents-with-snowflake-cortex-search/" target="_blank" rel="noopener noreferrer" title="Build a RAG Assistant with Cortex Search">Hands-on</a></div><p class="lab"><strong>Lab scope:</strong> RAG assistant lab; not a complete document parsing or agent-integration pipeline.</p></article></div><div class="next"><h4>Try this next</h4><p>Use the RAG Assistant lab, inspect retrieved passages and citations, and test relevance plus authorized visibility.</p></div><p class="evidence"><strong>Decision evidence:</strong> <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview" target="_blank" rel="noopener noreferrer" title="">Search: retrieval and prerequisites</a></p></article><article class="outcome" data-result="both" hidden><p class="eyebrow">FIRST-PASS RECOMMENDATION</p><h3>Cortex Agents + both grounding tools</h3><p class="why">You need analytical results and document context in one workflow. Agents plan work and invoke configured Analyst and Search tools.</p><div class="detail-grid"><div><h4>Tradeoffs &amp; boundaries</h4><p>Orchestration does not replace semantics or a search index. Tool selection, answers and citations require evaluation; they are not guaranteed correct. Expedition 2026: Cortex AI Gateway observability and cost governance are GA, Tools (admin-managed MCP) is public preview; dynamic model routing (private preview) and Agent Abuse Detection (private preview) are announced, not yet in the public docs.</p></div><div><h4>Scope &amp; prerequisites</h4><p>Prepare Semantic Views and a Search service, configure tool resources and instructions, and verify caller/tool privileges, warehouses, authentication and model availability.</p></div></div><div class="components"><article class="component" data-component="Cortex Agents" style="--c:#ef4444"><h4><svg class="icon" aria-hidden="true"><use href="#i-cortex"></use></svg><span>Cortex Agents</span></h4><div class="links"><a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents" target="_blank" rel="noopener noreferrer" title="Cortex Agents">Docs</a><a href="https://www.snowflake.com/en/developers/guides/getting-started-with-cortex-agents/" target="_blank" rel="noopener noreferrer" title="Getting Started with Cortex Agents">Hands-on</a></div><p class="lab"><strong>Lab scope:</strong> Component lab; follow its own prerequisites and sample data.</p></article><article class="component" data-component="Semantic Views &amp; Cortex Analyst" style="--c:#ef4444"><h4><svg class="icon" aria-hidden="true"><use href="#i-sql-analysts"></use></svg><span>Semantic Views &amp; Cortex Analyst</span></h4><div class="links"><a href="https://docs.snowflake.com/en/user-guide/views-semantic/overview" target="_blank" rel="noopener noreferrer" title="Semantic Views &amp; Cortex Analyst">Docs</a><a href="https://www.snowflake.com/en/developers/guides/snowflake-semantic-view/" target="_blank" rel="noopener noreferrer" title="Getting Started with Semantic View">Hands-on</a></div><p class="lab"><strong>Lab scope:</strong> Semantic View component lab; agent integration is separate.</p></article><article class="component" data-component="Cortex Search" style="--c:#eab308"><h4><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><span>Cortex Search</span></h4><div class="links"><a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview" target="_blank" rel="noopener noreferrer" title="Cortex Search">Docs</a><a href="https://www.snowflake.com/en/developers/guides/ask-questions-to-your-own-documents-with-snowflake-cortex-search/" target="_blank" rel="noopener noreferrer" title="Build a RAG Assistant with Cortex Search">Hands-on</a></div><p class="lab"><strong>Lab scope:</strong> Retrieval component lab; agent integration is separate.</p></article><article class="component" data-component="Cortex AI Gateway" style="--c:#ef4444"><h4><svg class="icon" aria-hidden="true"><use href="#i-secure-data"></use></svg><span>Cortex AI Gateway</span></h4><div class="links"><a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-ai-gateway" target="_blank" rel="noopener noreferrer" title="Cortex AI Gateway">Docs</a><span class="nolab">No guide mapped</span></div><p class="lab"><strong>Lab scope:</strong> No lab mapped; status per component: observability and cost governance GA, Tools public preview; dynamic model routing private preview, announced, not yet in the public docs.</p></article></div><div class="next"><h4>Try this next</h4><p>Start with the Cortex Agents lab and its supplied data/tools. Then test questions that genuinely need both evidence types.</p></div><p class="evidence"><strong>Decision evidence:</strong> <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents" target="_blank" rel="noopener noreferrer" title="">Agents: configured tools and orchestration</a> / <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst" target="_blank" rel="noopener noreferrer" title="">Analyst: structured data and semantics</a> / <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview" target="_blank" rel="noopener noreferrer" title="">Search: retrieval and prerequisites</a></p></article></div></div></div><aside class="caution"><strong>A starting point, not a product verdict.</strong> These recommendations are not exclusive choices or a complete platform decision matrix. Combine components only after validating the specific source, destination, query, runtime and execution contract. No latency, cost or feature-availability guarantee is implied.</aside><details class="more foot"><summary>Sources and review notes</summary><div class="body"><p><strong>Public criteria sources:</strong> <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst" target="_blank" rel="noopener noreferrer" title="">Analyst: structured data and semantics</a> / <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview" target="_blank" rel="noopener noreferrer" title="">Search: retrieval and prerequisites</a> / <a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents" target="_blank" rel="noopener noreferrer" title="">Agents: configured tools and orchestration</a></p><p>Criteria reviewed 27 October 2026. Exact icons, home-layer colors and learning mappings from the ecosystem map. Component labs are not interchangeable end-to-end recipes; their code was not executed. Confirm edition, cloud, region, release status and account prerequisites before implementation. Bart Wrobel.</p></div></details></div></section><p id="announcement" class="sr-only" role="status" aria-live="polite"></p><noscript>Enable JavaScript to use the decision guides. No data is sent from this page.</noscript></main>
+</div></template></div></div><div class="panel-nav"><button type="button" data-go="build">Next: Build &rarr;</button></div></section>
+<section class="part" id="panel-build" role="tabpanel" aria-labelledby="tab-build" hidden><div class="part-head"><h2 id="build-h">Agentic Analytics</h2><p class="lead">The agent architecture, read left to right, and the lab to start with.</p></div><div class="frame"><div id="view-build"><template shadowrootmode="open"><style>
+:host {color-scheme:light dark; --sf:#29B5E8; --bg:light-dark(#f4f7fb,#0b1220); --surface:light-dark(#fff,#111a2e); --ink:light-dark(#0f172a,#f8fafc); --muted:light-dark(#475569,#a9b7cb); --border:light-dark(#dbe3ee,#2a3951);}
+* {box-sizing:border-box;} .view-body {margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,system-ui,"Segoe UI",sans-serif;}
+.shell {max-width:1440px; margin:auto; padding:clamp(12px,2.4vw,28px);} .tabs {display:flex; flex-wrap:nowrap; gap:3px; margin-bottom:16px; overflow-x:auto; overscroll-behavior-x:contain; scroll-padding-inline:8px; padding:6px; scrollbar-width:thin;}
+.tabs button {flex:none; white-space:nowrap; font:inherit; font-size:13px; cursor:pointer; padding:9px 6px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--ink);}
+.tabs button[aria-selected="true"] {background:light-dark(#d9f2fc,#14374b); border-color:var(--sf); font-weight:700;} :focus-visible {outline:3px solid var(--sf); outline-offset:3px;}
+[hidden] {display:none!important;} .blueprint {padding:clamp(16px,2.4vw,28px); background:var(--surface); border:1px solid var(--border); border-radius:20px;}
+header {display:flex; align-items:center; justify-content:space-between; gap:16px;} .eyebrow {font-size:11px; letter-spacing:1.4px; color:var(--muted); font-weight:700; margin:0 0 8px;} h1 {font-size:clamp(30px,4vw,46px); letter-spacing:-1.2px; margin:0;} .subtitle {font-size:16px; color:var(--muted); max-width:800px; line-height:1.5; margin:8px 0 0;}
+.badge {background:light-dark(#d9f2fc,#14374b); color:light-dark(#126486,#69d3f8); border:1px solid var(--sf); border-radius:12px; padding:12px; font-size:18px; font-weight:800;} .legend {font-size:12px; line-height:1.5; color:var(--muted); margin:20px 0 16px;}
+.flow {display:grid; grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1.15fr) 22px minmax(0,1fr); align-items:stretch;}
+.stage {min-width:0; background:light-dark(#f8fafc,#0f1729); border:1px solid var(--border); border-radius:12px; padding:10px;} .stage-head {min-height:110px; padding:4px 2px 12px;} .number {color:light-dark(#126486,#69d3f8); font-size:11px; font-weight:800; letter-spacing:1px;} h3 {font-size:17px; margin:5px 0 6px;} .stage-head p {font-size:12px; color:var(--muted); margin:0; line-height:1.5;}
+.arrow {display:flex; align-items:center; justify-content:center; color:light-dark(#63768e,#96a9c2); font-size:24px;} .down {display:none;}
+.component {border:1px solid var(--border); border-top:3px solid var(--c); border-radius:9px; padding:12px; background:var(--surface); margin-bottom:10px; min-width:0;} .component:last-child {margin-bottom:0;} h4 {display:flex; align-items:flex-start; gap:8px; font-size:14px; line-height:1.4; margin:0 0 8px;} h4 span {min-width:0;} .icon {width:24px; height:24px; flex:none; color:var(--c);} .component p {font-size:12px; line-height:1.5; color:var(--muted); margin:0 0 10px;}
+.links {display:flex; flex-wrap:wrap; gap:6px 12px;} a {color:light-dark(#14658a,#71d2f5); font-weight:650; font-size:12px; text-decoration:underline; text-underline-offset:3px;} a:hover {text-decoration-thickness:2px;} .component .scope {font-size:10.5px; margin:10px 0 0; padding-top:8px; border-top:1px dashed var(--border);}
+.caution {font-size:12px; line-height:1.65; margin:16px 0; padding:12px 14px; border-left:3px solid var(--sf); background:light-dark(#edf7fc,#102737); border-radius:0 8px 8px 0; color:var(--muted);}
+.start {padding:16px; border:1px solid var(--border); border-radius:12px; margin:16px 0;} .start h3 {margin-top:0;} .start ol {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:26px; margin:12px 0 14px; padding-left:24px;} .start li {font-size:12px; line-height:1.6; padding-left:3px; color:var(--muted);} .start li::marker {color:light-dark(#126486,#69d3f8); font-weight:800;}
+.crosscut {padding:16px; background:light-dark(#f2f8eb,#19271c); border:1px solid light-dark(#d5e4c6,#344b36); border-radius:12px;} .crosscut h3 {margin-top:0;} .band-note {font-size:12px; line-height:1.5; color:var(--muted); margin:0 0 12px;} .band-grid {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px;} .band-grid .component {margin:0;} .branch + .branch {margin-top:16px;} .branch-label {display:block; font-size:10px; line-height:1.5; text-transform:uppercase; letter-spacing:.5px; font-weight:700; color:var(--muted); margin-bottom:7px;} footer {font-size:10px; line-height:1.6; color:var(--muted); margin:18px 0 0;} .component, .caution, footer {overflow-wrap:anywhere;}
+.noguide {font-size:12px; font-style:italic; color:var(--muted);} .partners ul {list-style:none; margin:0 0 12px; padding:0;} .partners li {font-size:12px; line-height:1.5; color:var(--muted); border:1px solid var(--border); border-radius:9px; padding:10px; margin-bottom:8px; background:var(--surface); overflow-wrap:anywhere;} .partners li strong {color:var(--ink);} .status {display:inline-block; font-size:10px; font-weight:700; padding:1px 6px; border-radius:6px; background:light-dark(#dcfce7,#14351f); color:light-dark(#166534,#86efac);} .muted .status {background:light-dark(#e2e8f0,#1e293b); color:var(--muted);} .announced {border-style:dashed!important;} .announced .status {background:light-dark(#fef3c7,#3a2a0a); color:light-dark(#92400e,#fcd34d);}
+@media(max-width:760px) {.flow {grid-template-columns:1fr;} .arrow {min-height:32px;} .right {display:none;} .down {display:inline;} .stage-head {min-height:0;} .start ol,.band-grid {grid-template-columns:1fr;} .start ol {gap:10px;} header {align-items:flex-start;} .badge {padding:8px; font-size:14px;} .eyebrow {font-size:9px;} .tabs button {padding:9px 12px; font-size:12px;} .blueprint {border-radius:14px;} }
+
+
+
+
+
+.xcard {border:1px dashed var(--c); border-top:3px solid var(--c); border-radius:9px; padding:12px; background:var(--surface); margin:10px 0 0; min-width:0; overflow-wrap:anywhere;} .xcard p {font-size:12px; line-height:1.5; color:var(--muted); margin:0 0 6px;} .xcard .xverify {font-size:10.5px; margin:0; font-style:italic;} .xstatus {display:inline-block; font-size:10px; font-weight:700; padding:1px 6px; border-radius:6px; background:light-dark(#fef3c7,#3a2a0a); color:light-dark(#92400e,#fcd34d);} .xnote {font-size:11px; line-height:1.5; color:var(--muted); margin:10px 0 0; padding:8px 10px; border:1px dashed light-dark(#f59e0b,#b7791f); border-radius:8px; background:light-dark(#fffbeb,#2a210c); overflow-wrap:anywhere;} .xgrid {display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px;} .xgrid .xcard {margin:0;} .band-grid .xcard {margin:0;}
+@media print {.tabs {display:none;} .workload {break-after:page;} }
+
+:host{display:block;color-scheme:inherit;--link:light-dark(#0b6690,#7dd3fc);--btn:light-dark(#086ca1,#7dd3fc);
+  --btn-ink:light-dark(#fff,#06202f);--tint:light-dark(#eef6fb,#132a3b);--ok:light-dark(#15803d,#4ade80)}
+.view-body{background:transparent;color:var(--ink);font-family:inherit;font-size:16px;line-height:1.55}
+.shell{max-width:none;margin:0;padding:0}
+.tabs,.topline,nav[aria-label="Relationship views"] #tabs,#theme{display:none!important}
+.sheet,.blueprint{background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
+.sheet > header,.blueprint > header{display:none}
+#sheet > header{display:block;margin:0 0 8px}#sheet > header .eyebrow,#heading{display:none}
+a{color:var(--link);font-size:inherit}
+:focus-visible{outline:3px solid var(--link);outline-offset:3px;border-radius:6px}
+.eyebrow{font-size:13px;letter-spacing:.08em}
+/* Disclosure: secondary detail stays one click away. */
+details.more{border-top:1px solid var(--border);margin:16px 0 0}
+details.more > summary{display:block;position:relative;min-height:44px;padding:11px 0 11px 25px;cursor:pointer;
+  list-style:none;font-size:15px;font-weight:650;line-height:1.45;color:var(--ink)}
+details.more > summary::-webkit-details-marker{display:none}
+details.more > summary::before{content:"";position:absolute;left:4px;top:18px;width:8px;height:8px;color:var(--link);
+  border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+details.more[open] > summary::before{transform:rotate(45deg);top:15px}
+details.more > summary:hover{color:var(--link)}
+details.more > summary .count{font-weight:500;color:var(--muted);font-size:14px;margin-left:6px}
+details.more > .body{padding:0 0 8px 25px}
+details.more > .body p,details.more > .body li{font-size:15px;line-height:1.55;color:var(--muted);margin:0 0 10px;max-width:75ch}
+details.more > .body strong{color:var(--ink)}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 22px;border-radius:999px;
+  background:var(--btn);color:var(--btn-ink)!important;font-size:16px!important;font-weight:700;text-decoration:none!important}
+.btn-primary:hover{filter:brightness(1.08)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border:1px solid var(--border);
+  border-radius:999px;font-size:14px;font-weight:650;text-decoration:none;background:var(--surface)}
+.links a:hover{border-color:var(--link)}
+.caution{font-size:15px;line-height:1.55;color:var(--muted);margin:24px 0;padding:14px 18px;border-radius:0 12px 12px 0}
+.view-body footer{font-size:13px;line-height:1.6;color:var(--muted)}
+@media(max-width:700px){.links a{min-height:44px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+.legend{display:none}
+.start.lead-start{border:1px solid var(--border);border-left:5px solid var(--sf);border-radius:18px;padding:22px 26px;margin:0 0 40px;
+  background:var(--surface);box-shadow:0 10px 30px light-dark(#14354c0d,#0003)}
+.start.lead-start h3{font-size:22px;margin:0 0 4px}
+.start.lead-start ol{gap:16px 32px;margin:12px 0 20px;padding-left:22px}
+.start.lead-start li{font-size:15px;line-height:1.55;color:var(--ink)}
+h3[id$="-route"]{font-size:clamp(21px,2.2vw,25px);letter-spacing:-.02em;margin:40px 0 6px}
+.band-note{font-size:15px;line-height:1.55;max-width:75ch}
+.flow{margin-top:16px}
+.stage{background:transparent;border:0;border-radius:0;padding:0}
+.stage-head{min-height:0;padding:0 0 12px;margin:0 0 14px;border-bottom:2px solid var(--border)}
+.stage-head h3{font-size:18px;margin:4px 0}
+.stage-head p{font-size:14px;line-height:1.5}
+.number{font-size:13px}
+.component{border:1px solid var(--border);border-top:3px solid var(--c);border-radius:14px;padding:16px;background:var(--surface)}
+h4{font-size:16px}
+.component p,.xcard p{font-size:15px;line-height:1.55;color:var(--ink)}
+.component details.more{margin-top:12px}
+.scope{font-size:14px!important;line-height:1.5!important}
+.crosscut{background:transparent;border:0;padding:0;margin:48px 0 0}
+.crosscut h3,.xsection h3{font-size:clamp(21px,2.2vw,25px);letter-spacing:-.02em;margin:0 0 14px}
+.crosscut .band-grid > div{border:1px solid var(--border);border-radius:14px;padding:16px;background:var(--surface)}
+.start.xsection{border:0;border-radius:0;padding:0;margin:48px 0 0}
+.xcard{border-radius:14px;padding:16px}
+.xgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.xgrid .xnote{grid-column:1/-1;margin:0}
+.xstatus{font-size:13px}.xcard .xverify{font-size:14px}.xnote{font-size:14px;padding:10px 14px}
+details.sources{margin-top:32px}
+details.sources ol{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 28px;margin:4px 0 8px}
+details.sources li{font-size:14px;line-height:1.5;color:var(--muted)}
+@media(max-width:760px){.start.lead-start{padding:18px}.start.lead-start ol{grid-template-columns:1fr}
+  details.sources ol,.xgrid{grid-template-columns:1fr}.arrow{min-height:36px}}
+</style><div class="view-body">
+<!-- Icons: Lucide v1.72.0 (https://lucide.dev), lucide-static npm package.
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+-->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="m9 14 2 2 4-4" /></symbol><symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 9-3 3 3 3" /><path d="m14 15 3-3-3-3" /><rect x="3" y="3" width="18" height="18" rx="2" /></symbol><symbol id="i-cortex" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></symbol><symbol id="i-cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1" /><rect width="7" height="5" x="14" y="3" rx="1" /><rect width="7" height="9" x="14" y="12" rx="1" /><rect width="7" height="5" x="3" y="16" rx="1" /></symbol><symbol id="i-pricing" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol><symbol id="i-secure-data" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" /><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /><path d="m2 2 20 20" /></symbol><symbol id="i-sno-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18" /><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M3 9h18" /><path d="M3 15h18" /></symbol><symbol id="i-snowflake-cowork" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" /></symbol><symbol id="i-sql-analysts" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></symbol><symbol id="i-unstructured-data" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></symbol><symbol id="i-web-app" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2" /><path d="M10 4v4" /><path d="M2 8h20" /><path d="M6 4v4" /></symbol></svg>
+<main class="shell"><nav class="tabs" role="tablist" aria-label="Workload blueprints"><button type="button" role="tab" id="tab-agents" aria-controls="agents" aria-selected="true" tabindex="0" data-workload="agents">Agentic Analytics</button></nav>
+<section id="agents" class="workload" role="tabpanel" aria-labelledby="tab-agents" tabindex="0"><div class="blueprint"><header><div><p class="eyebrow">SNOWFLAKE AI DATA CLOUD / WORKLOAD BLUEPRINT</p><h1 aria-level="3">Agentic Analytics</h1><p class="subtitle">Give agents analytical meaning and document context, then deliver grounded answers.</p></div><span class="badge">2026</span></header><p class="legend">Read left to right. Options within a layer are representative choices. Docs and Hands-on links stay visible together.</p><section class="start lead-start" id="agents-start"><h3>Start here</h3><ol><li>Start with the Cortex Agents lab and use its supplied data and configured tools.</li><li>Explore the Semantic View and Cortex Search labs separately to understand the two grounding choices.</li><li>Try the CoWork lab; treat a custom app as a separate integration project, with tested authentication and tool behavior.</li></ol><a class="btn-primary" href="https://www.snowflake.com/en/developers/guides/getting-started-with-cortex-agents/" target="_blank" rel="noopener noreferrer" title="Getting Started with Cortex Agents">Open the starting lab &rarr;</a></section><div class="flow"><section class="stage"><div class="stage-head"><span class="number">01</span><h3>Prepare sources</h3><p>Two input families; select either or both.</p></div><div class="branch"><span class="branch-label">Structured data</span><article class="component" data-source-component="Snowflake Tables" style="--c:#22c55e">
+      <h4><svg class="icon" aria-hidden="true"><use href="#i-sno-database"></use></svg><span>Snowflake Tables</span></h4>
+      <p>Business tables for analytical questions.</p>
+      <div class="links"><a href="https://docs.snowflake.com/en/user-guide/tables-micro-partitions" target="_blank" rel="noopener noreferrer" title="Snowflake Tables - documentation">Docs</a> <a href="https://www.snowflake.com/en/developers/guides/getting-started-with-snowflake/" target="_blank" rel="noopener noreferrer" title="Getting Started with Snowflake">Hands-on</a></div>
+      
+    </article></div><div class="branch"><span class="branch-label">Documents</span><article class="component" data-source-component="Stages &amp; Directory Tables" style="--c:#22c55e">
+      <h4><svg class="icon" aria-hidden="true"><use href="#i-unstructured-data"></use></svg><span>Stages &amp; Directory Tables</span></h4>
+      <p>Stage documents and prepare searchable text.</p>
+      <div class="links"><a href="https://docs.snowflake.com/en/user-guide/data-load-dirtables" target="_blank" rel="noopener noreferrer" title="Stages &amp; Directory Tables - documentation">Docs</a> <a href="https://www.snowflake.com/en/developers/guides/getting-started-with-unstructured-data/" target="_blank" rel="noopener noreferrer" title="Getting Started with Unstructured Data">Hands-on</a></div>
+    <details class="more"><summary>Lab scope</summary><div class="body"><p><strong>Scoped lab:</strong> Unstructured-data setup; not a complete parsing or chunking pipeline.</p></div></details></article></div></section><div class="arrow" aria-hidden="true"><span class="right">&#8594;</span><span class="down">&#8595;</span></div><section class="stage"><div class="stage-head"><span class="number">02</span><h3>Ground answers</h3><p>Parallel tools, not a sequential chain.</p></div><div class="branch"><span class="branch-label">Tables &#8594; analytical grounding</span><article class="component" data-source-component="Semantic Views &amp; Cortex Analyst" style="--c:#ef4444">
+      <h4><svg class="icon" aria-hidden="true"><use href="#i-sql-analysts"></use></svg><span>Semantic Views &amp; Cortex Analyst</span></h4>
+      <p>Define business meaning for structured-data questions.</p>
+      <div class="links"><a href="https://docs.snowflake.com/en/user-guide/views-semantic/overview" target="_blank" rel="noopener noreferrer" title="Semantic Views &amp; Cortex Analyst - documentation">Docs</a> <a href="https://www.snowflake.com/en/developers/guides/snowflake-semantic-view/" target="_blank" rel="noopener noreferrer" title="Getting Started with Semantic View">Hands-on</a></div>
+    <details class="more"><summary>Lab scope</summary><div class="body"><p><strong>Scoped lab:</strong> Semantic View setup lab; not the full Analyst-to-agent integration.</p></div></details></article></div><div class="branch"><span class="branch-label">Documents &#8594; retrieval grounding</span><article class="component" data-source-component="Cortex Search" style="--c:#eab308">
+      <h4><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><span>Cortex Search</span></h4>
+      <p>Retrieve relevant text for document questions.</p>
+      <div class="links"><a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview" target="_blank" rel="noopener noreferrer" title="Cortex Search - documentation">Docs</a> <a href="https://www.snowflake.com/en/developers/guides/ask-questions-to-your-own-documents-with-snowflake-cortex-search/" target="_blank" rel="noopener noreferrer" title="Build a RAG Assistant with Cortex Search">Hands-on</a></div>
+    <details class="more"><summary>Lab scope</summary><div class="body"><p><strong>Scoped lab:</strong> RAG assistant example; agent integration is a separate step.</p></div></details></article></div></section><div class="arrow" aria-hidden="true"><span class="right">&#8594;</span><span class="down">&#8595;</span></div><section class="stage"><div class="stage-head"><span class="number">03</span><h3>Orchestrate</h3><p>Configure the selected grounding tools.</p></div><article class="component" data-source-component="Cortex Agents" style="--c:#ef4444">
+      <h4><svg class="icon" aria-hidden="true"><use href="#i-cortex"></use></svg><span>Cortex Agents</span></h4>
+      <p>Route questions to configured tools and assemble a grounded response.</p>
+      <div class="links"><a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents" target="_blank" rel="noopener noreferrer" title="Cortex Agents - documentation">Docs</a> <a href="https://www.snowflake.com/en/developers/guides/getting-started-with-cortex-agents/" target="_blank" rel="noopener noreferrer" title="Getting Started with Cortex Agents">Hands-on</a></div>
+      
+    </article><p class="xnote"><strong>Expedition 2026:</strong> Cortex Sandboxes, private preview (announced, not yet in the public docs): isolated containers in your account for agent-written code. A separate product from the agent code execution tool.</p><p class="xnote"><strong>Expedition 2026:</strong> Cortex Agents: Agent Abuse Detection and Agent Trace Intelligence, private preview; Cortex AI Guardrails on gateway traffic, public preview soon; announced, not yet in the public docs.</p></section><div class="arrow" aria-hidden="true"><span class="right">&#8594;</span><span class="down">&#8595;</span></div><section class="stage"><div class="stage-head"><span class="number">04</span><h3>Deliver</h3><p>Choose the user experience.</p></div><article class="component" data-source-component="Snowflake CoWork" style="--c:#ec4899">
+      <h4><svg class="icon" aria-hidden="true"><use href="#i-snowflake-cowork"></use></svg><span>Snowflake CoWork</span></h4>
+      <p>Business-facing experience for working with agents.</p>
+      <div class="links"><a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/snowflake-cowork" target="_blank" rel="noopener noreferrer" title="Snowflake CoWork - documentation">Docs</a> <a href="https://www.snowflake.com/en/developers/guides/getting-started-with-cowork/" target="_blank" rel="noopener noreferrer" title="Getting Started with Snowflake CoWork">Hands-on</a></div>
+      
+    </article><article class="component" data-source-component="Snowflake App Runtime" style="--c:#10b981">
+      <h4><svg class="icon" aria-hidden="true"><use href="#i-web-app"></use></svg><span>Custom app</span></h4>
+      <p>Custom application option; implement and validate integration separately.</p>
+      <div class="links"><a href="https://docs.snowflake.com/en/developer-guide/snowflake-app-runtime/about-snowflake-app-runtime" target="_blank" rel="noopener noreferrer" title="Snowflake App Runtime - documentation">Docs</a> <a href="https://www.snowflake.com/en/developers/guides/getting-started-snowflake-app-runtime/" target="_blank" rel="noopener noreferrer" title="Get Started with Snowflake App Runtime">Hands-on</a></div>
+    <details class="more"><summary>Lab scope</summary><div class="body"><p><strong>Scoped lab:</strong> App Runtime deployment lab, not a verified Cortex Agents client implementation.</p></div></details></article><article class="xcard" data-icon-source="Snowflake Dashboards" data-expedition="linked" style="--c:#ec4899">
+      <h4><svg class="icon" aria-hidden="true"><use href="#i-cube"></use></svg><span>Snowflake Dashboards</span></h4>
+      <p><span class="xstatus">Expedition 2026, public preview</span> Build a dashboard in Snowsight by describing it to CoCo, then open and talk to it in CoWork. HTML Reports are also public preview.</p>
+      <div class="links"><a href="https://docs.snowflake.com/en/user-guide/snowflake-dashboards" target="_blank" rel="noopener noreferrer" title="Snowflake Dashboards - documentation">Docs</a> <a href="https://www.snowflake.com/en/developers/guides/getting-started-with-snowflake-dashboards/" target="_blank" rel="noopener noreferrer" title="Getting Started with Snowflake Dashboards">Hands-on</a></div>
+    </article><article class="xcard" data-icon-source="Cortex Agent SDK" data-expedition="linked" style="--c:#ef4444">
+      <h4><svg class="icon" aria-hidden="true"><use href="#i-code"></use></svg><span>Cortex Agent SDK</span></h4>
+      <p><span class="xstatus">Expedition 2026, GA</span> Custom app option: one SDK for running CoCo sessions and Cortex Agents, for Python and npm.</p>
+      <div class="links"><a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agent-sdk/cortex-agent-sdk" target="_blank" rel="noopener noreferrer" title="Cortex Agent SDK - documentation">Docs</a> <a href="https://www.snowflake.com/en/developers/guides/getting-started-with-cortex-agent-sdk/" target="_blank" rel="noopener noreferrer" title="Getting Started with Cortex Agent SDK">Hands-on</a></div>
+    </article><p class="xnote"><strong>Expedition 2026:</strong> Snowflake CoWork: CoWork Profiles public preview; User Memory GA; Async Agent API GA (announced, not yet in the public docs).</p><p class="xnote"><strong>Expedition 2026:</strong> CoCo and CoWork Bots, private preview soon; announced, not yet in the public docs.</p></section></div><p class="caution">Conceptual tool/answer flow, not an API contract: table data feeds analytical grounding; prepared document text feeds retrieval grounding. An agent can use either or both tools. CoWork and custom apps are delivery choices, not identical integrations.</p><section class="crosscut" id="agents-operations"><h3>Across every layer: governance &amp; operations</h3><p class="band-note">Apply controls and observe the workload, not just the final output. Select controls for your objects and execution context.</p><div class="band-grid"><article class="component" data-source-component="Masking &amp; Row Access Policies" style="--c:#84cc16">
+      <h4><svg class="icon" aria-hidden="true"><use href="#i-secure-data"></use></svg><span>Masking &amp; Row Access Policies</span></h4>
+      <p>Review data access for tools and users.</p>
+      <div class="links"><a href="https://docs.snowflake.com/en/user-guide/security-column-intro" target="_blank" rel="noopener noreferrer" title="Masking &amp; Row Access Policies - documentation">Docs</a> <a href="https://www.snowflake.com/en/developers/guides/advanced-data-governance-summit-hol/" target="_blank" rel="noopener noreferrer" title="Advanced Data Governance Hands-on Lab">Hands-on</a></div>
+    <details class="more"><summary>Lab scope</summary><div class="body"><p><strong>Scoped lab:</strong> Tag-based masking and row access policies</p></div></details></article><article class="component" data-source-component="Agent Evaluation" style="--c:#ef4444">
+      <h4><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>Agent Evaluation</span></h4>
+      <p>Test answer quality and tool behavior.</p>
+      <div class="links"><a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-evaluations" target="_blank" rel="noopener noreferrer" title="Agent Evaluation - documentation">Docs</a> <a href="https://www.snowflake.com/en/developers/guides/getting-started-with-cortex-agent-evaluations/" target="_blank" rel="noopener noreferrer" title="Getting Started with Cortex Agent Evaluations">Hands-on</a></div>
+      
+    </article><article class="component" data-source-component="Budgets &amp; Quotas" style="--c:#8b5cf6">
+      <h4><svg class="icon" aria-hidden="true"><use href="#i-pricing"></use></svg><span>Budgets &amp; Quotas</span></h4>
+      <p>Plan spend controls for your workload.</p>
+      <div class="links"><a href="https://docs.snowflake.com/en/user-guide/budgets/per-user-quotas" target="_blank" rel="noopener noreferrer" title="Budgets &amp; Quotas - documentation">Docs</a> <a href="https://www.snowflake.com/en/developers/guides/zero-to-snowflake/" target="_blank" rel="noopener noreferrer" title="Zero to Snowflake">Hands-on</a></div>
+    <details class="more"><summary>Lab scope</summary><div class="body"><p><strong>Scoped lab:</strong> Create a budget, set spending limits and add resources; budget exercise only, not quotas</p></div></details></article><article class="xcard" data-icon-source="Cortex AI Gateway" data-expedition="linked" style="--c:#ef4444">
+      <h4><svg class="icon" aria-hidden="true"><use href="#i-secure-data"></use></svg><span>Cortex AI Gateway</span></h4>
+      <p><span class="xstatus">Expedition 2026, status per component</span> Governs agent and model traffic: observability and cost governance (GA), Tools for admin-managed MCP (public preview); dynamic model routing (private preview) is announced, not yet in the public docs.</p>
+      <div class="links"><a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-ai-gateway" target="_blank" rel="noopener noreferrer" title="Cortex AI Gateway - documentation">Docs</a></div>
+    </article></div></section><details class="more foot"><summary>About this blueprint</summary><div class="body"><p>Mappings copied from the ecosystem source, checked there on 27 October 2026. Tutorial code not executed. Availability varies by edition, cloud, region and release. Icons: Lucide (ISC License), version 1.72.0; illustrative where noted. Bart Wrobel.</p></div></details></div></section><noscript><p>JavaScript is disabled. The default Agentic Analytics blueprint is shown; enable JavaScript for the other tabs.</p></noscript></main>
+</div></template></div></div><div class="panel-nav"><button type="button" data-go="learn">Next: Learn &rarr;</button></div></section>
+<section class="part" id="panel-learn" role="tabpanel" aria-labelledby="tab-learn" hidden><div class="part-head"><h2 id="learn-h">AI & Agents</h2><p class="lead">Four hands-on milestones in learning order. Tick each one off as you go; progress is saved in this browser.</p></div><div class="frame"><div id="view-learn"><template shadowrootmode="open"><style>
+:host {color-scheme:light dark; --sf:#29B5E8; --bg:light-dark(#f4f7fb,#0b1220); --surface:light-dark(#fff,#111a2e); --ink:light-dark(#0f172a,#f8fafc); --muted:light-dark(#475569,#a9b7cb); --border:light-dark(#dbe3ee,#2a3951);}
+* {box-sizing:border-box;} .view-body {margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,system-ui,"Segoe UI",sans-serif;}
+.shell {max-width:1440px; margin:auto; padding:clamp(12px,2.4vw,28px);} .tabs {display:flex; flex-wrap:nowrap; gap:3px; margin-bottom:16px; overflow-x:auto; overscroll-behavior-x:contain; scroll-padding-inline:8px; padding:6px; scrollbar-width:thin;}
+.tabs button {flex:none; white-space:nowrap; font:inherit; font-size:13px; cursor:pointer; padding:9px 6px; border-radius:999px; border:1px solid var(--border); background:var(--surface); color:var(--ink);}
+.tabs button[aria-selected="true"] {background:light-dark(#d9f2fc,#14374b); border-color:var(--sf); font-weight:700;} :focus-visible {outline:3px solid var(--sf); outline-offset:3px;}
+[hidden] {display:none!important;} .blueprint {padding:clamp(16px,2.4vw,28px); background:var(--surface); border:1px solid var(--border); border-radius:20px;}
+header {display:flex; align-items:center; justify-content:space-between; gap:16px;} .eyebrow {font-size:11px; letter-spacing:1.4px; color:var(--muted); font-weight:700; margin:0 0 8px;} h1 {font-size:clamp(30px,4vw,46px); letter-spacing:-1.2px; margin:0;} .subtitle {font-size:16px; color:var(--muted); max-width:800px; line-height:1.5; margin:8px 0 0;}
+.badge {background:light-dark(#d9f2fc,#14374b); color:light-dark(#126486,#69d3f8); border:1px solid var(--sf); border-radius:12px; padding:12px; font-size:18px; font-weight:800;} .legend {font-size:12px; line-height:1.5; color:var(--muted); margin:20px 0 16px;}
+.flow {display:grid; grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1.15fr) 22px minmax(0,1fr); align-items:stretch;}
+.stage {min-width:0; background:light-dark(#f8fafc,#0f1729); border:1px solid var(--border); border-radius:12px; padding:10px;} .stage-head {min-height:110px; padding:4px 2px 12px;} .number {color:light-dark(#126486,#69d3f8); font-size:11px; font-weight:800; letter-spacing:1px;} h3 {font-size:17px; margin:5px 0 6px;} .stage-head p {font-size:12px; color:var(--muted); margin:0; line-height:1.5;}
+.arrow {display:flex; align-items:center; justify-content:center; color:light-dark(#63768e,#96a9c2); font-size:24px;} .down {display:none;}
+.component {border:1px solid var(--border); border-top:3px solid var(--c); border-radius:9px; padding:12px; background:var(--surface); margin-bottom:10px; min-width:0;} .component:last-child {margin-bottom:0;} h4 {display:flex; align-items:flex-start; gap:8px; font-size:14px; line-height:1.4; margin:0 0 8px;} h4 span {min-width:0;} .icon {width:24px; height:24px; flex:none; color:var(--c);} .component p {font-size:12px; line-height:1.5; color:var(--muted); margin:0 0 10px;}
+.links {display:flex; flex-wrap:wrap; gap:6px 12px;} a {color:light-dark(#14658a,#71d2f5); font-weight:650; font-size:12px; text-decoration:underline; text-underline-offset:3px;} a:hover {text-decoration-thickness:2px;} .component .scope {font-size:10.5px; margin:10px 0 0; padding-top:8px; border-top:1px dashed var(--border);}
+.caution {font-size:12px; line-height:1.65; margin:16px 0; padding:12px 14px; border-left:3px solid var(--sf); background:light-dark(#edf7fc,#102737); border-radius:0 8px 8px 0; color:var(--muted);}
+.start {padding:16px; border:1px solid var(--border); border-radius:12px; margin:16px 0;} .start h3 {margin-top:0;} .start ol {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:26px; margin:12px 0 14px; padding-left:24px;} .start li {font-size:12px; line-height:1.6; padding-left:3px; color:var(--muted);} .start li::marker {color:light-dark(#126486,#69d3f8); font-weight:800;}
+.crosscut {padding:16px; background:light-dark(#f2f8eb,#19271c); border:1px solid light-dark(#d5e4c6,#344b36); border-radius:12px;} .crosscut h3 {margin-top:0;} .band-note {font-size:12px; line-height:1.5; color:var(--muted); margin:0 0 12px;} .band-grid {display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px;} .band-grid .component {margin:0;} .branch + .branch {margin-top:16px;} .branch-label {display:block; font-size:10px; line-height:1.5; text-transform:uppercase; letter-spacing:.5px; font-weight:700; color:var(--muted); margin-bottom:7px;} footer {font-size:10px; line-height:1.6; color:var(--muted); margin:18px 0 0;} .component, .caution, footer {overflow-wrap:anywhere;}
+.noguide {font-size:12px; font-style:italic; color:var(--muted);} .partners ul {list-style:none; margin:0 0 12px; padding:0;} .partners li {font-size:12px; line-height:1.5; color:var(--muted); border:1px solid var(--border); border-radius:9px; padding:10px; margin-bottom:8px; background:var(--surface); overflow-wrap:anywhere;} .partners li strong {color:var(--ink);} .status {display:inline-block; font-size:10px; font-weight:700; padding:1px 6px; border-radius:6px; background:light-dark(#dcfce7,#14351f); color:light-dark(#166534,#86efac);} .muted .status {background:light-dark(#e2e8f0,#1e293b); color:var(--muted);} .announced {border-style:dashed!important;} .announced .status {background:light-dark(#fef3c7,#3a2a0a); color:light-dark(#92400e,#fcd34d);}
+@media(max-width:760px) {.flow {grid-template-columns:1fr;} .arrow {min-height:32px;} .right {display:none;} .down {display:inline;} .stage-head {min-height:0;} .start ol,.band-grid {grid-template-columns:1fr;} .start ol {gap:10px;} header {align-items:flex-start;} .badge {padding:8px; font-size:14px;} .eyebrow {font-size:9px;} .tabs button {padding:9px 12px; font-size:12px;} .blueprint {border-radius:14px;} }
+
+
+
+
+
+.xcard {border:1px dashed var(--c); border-top:3px solid var(--c); border-radius:9px; padding:12px; background:var(--surface); margin:10px 0 0; min-width:0; overflow-wrap:anywhere;} .xcard p {font-size:12px; line-height:1.5; color:var(--muted); margin:0 0 6px;} .xcard .xverify {font-size:10.5px; margin:0; font-style:italic;} .xstatus {display:inline-block; font-size:10px; font-weight:700; padding:1px 6px; border-radius:6px; background:light-dark(#fef3c7,#3a2a0a); color:light-dark(#92400e,#fcd34d);} .xnote {font-size:11px; line-height:1.5; color:var(--muted); margin:10px 0 0; padding:8px 10px; border:1px dashed light-dark(#f59e0b,#b7791f); border-radius:8px; background:light-dark(#fffbeb,#2a210c); overflow-wrap:anywhere;} .xgrid {display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:12px;} .xgrid .xcard {margin:0;} .band-grid .xcard {margin:0;}
+@media print {.tabs {display:none;} .workload {break-after:page;} }
+
+.shell {max-width:1140px;} .tabs {flex-wrap:nowrap; overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:thin; padding-bottom:4px;} .tabs button {flex:0 0 auto; white-space:nowrap;} h2 {font-size:17px; margin:0 0 8px;} .entry {border:1px solid var(--border); border-left:3px solid var(--sf); padding:14px 16px; border-radius:12px; margin:16px 0; background:light-dark(#f8fafc,#0f1729);}
+.entry p {font-size:12px; line-height:1.6; color:var(--muted); margin:0 0 8px;} .entry .prerequisites {margin:10px 0 0;} .progress-controls {display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:16px 0; font-size:12px; color:var(--muted);} .progress-controls p {margin:0; font-weight:700;} progress {width:140px; max-width:100%; height:12px; accent-color:var(--sf);} .progress-controls span {flex-basis:100%; font-size:11px;} .reset {font:inherit; color:var(--ink); background:var(--surface); border:1px solid var(--border); border-radius:8px; padding:7px 12px; cursor:pointer;}
+.milestones {list-style:none; padding:0; margin:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; counter-reset:none;} .milestone {min-width:0; padding:12px; border:1px solid var(--border); border-radius:12px; background:light-dark(#f8fafc,#0f1729);} .stage-head {min-height:0; display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; padding:0 0 10px;} .stage-head h3 {margin:0; font-size:17px;} .completion {display:flex; flex-basis:100%; align-items:center; gap:6px; font-size:11px; color:var(--muted); cursor:pointer; margin-top:4px;} input {accent-color:var(--sf); width:16px; height:16px; margin:0;} .component {height:auto; margin:0;} .component .lab-title {font-size:11px; font-weight:650; margin-bottom:10px;} .component p {margin-bottom:8px;} .component strong {color:var(--ink); font-weight:650;} .branch-label {font-size:11px; margin:0 0 8px;} .branch {min-width:0;} .branch + .branch {margin-top:0;} .scope {line-height:1.55;} .entry,.milestone,.progress-controls {overflow-wrap:anywhere;} .path .crosscut {margin-top:16px;} .links .extra {font-weight:600;} .surfaces {list-style:none; padding:0; margin:0 0 8px; display:grid; gap:6px; font-size:12px;} .surfaces span {color:var(--muted);} .component.announced {border-style:dashed;}
+@media(max-width:760px) {.milestones {grid-template-columns:1fr;} .stage-head h3 {font-size:16px;} .progress-controls {gap:8px;} .completion {font-size:12px;} }
+@media print {.progress-controls,.completion {display:none;} }
+
+:host{display:block;color-scheme:inherit;--link:light-dark(#0b6690,#7dd3fc);--btn:light-dark(#086ca1,#7dd3fc);
+  --btn-ink:light-dark(#fff,#06202f);--tint:light-dark(#eef6fb,#132a3b);--ok:light-dark(#15803d,#4ade80)}
+.view-body{background:transparent;color:var(--ink);font-family:inherit;font-size:16px;line-height:1.55}
+.shell{max-width:none;margin:0;padding:0}
+.tabs,.topline,nav[aria-label="Relationship views"] #tabs,#theme{display:none!important}
+.sheet,.blueprint{background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
+.sheet > header,.blueprint > header{display:none}
+#sheet > header{display:block;margin:0 0 8px}#sheet > header .eyebrow,#heading{display:none}
+a{color:var(--link);font-size:inherit}
+:focus-visible{outline:3px solid var(--link);outline-offset:3px;border-radius:6px}
+.eyebrow{font-size:13px;letter-spacing:.08em}
+/* Disclosure: secondary detail stays one click away. */
+details.more{border-top:1px solid var(--border);margin:16px 0 0}
+details.more > summary{display:block;position:relative;min-height:44px;padding:11px 0 11px 25px;cursor:pointer;
+  list-style:none;font-size:15px;font-weight:650;line-height:1.45;color:var(--ink)}
+details.more > summary::-webkit-details-marker{display:none}
+details.more > summary::before{content:"";position:absolute;left:4px;top:18px;width:8px;height:8px;color:var(--link);
+  border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+details.more[open] > summary::before{transform:rotate(45deg);top:15px}
+details.more > summary:hover{color:var(--link)}
+details.more > summary .count{font-weight:500;color:var(--muted);font-size:14px;margin-left:6px}
+details.more > .body{padding:0 0 8px 25px}
+details.more > .body p,details.more > .body li{font-size:15px;line-height:1.55;color:var(--muted);margin:0 0 10px;max-width:75ch}
+details.more > .body strong{color:var(--ink)}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 22px;border-radius:999px;
+  background:var(--btn);color:var(--btn-ink)!important;font-size:16px!important;font-weight:700;text-decoration:none!important}
+.btn-primary:hover{filter:brightness(1.08)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border:1px solid var(--border);
+  border-radius:999px;font-size:14px;font-weight:650;text-decoration:none;background:var(--surface)}
+.links a:hover{border-color:var(--link)}
+.caution{font-size:15px;line-height:1.55;color:var(--muted);margin:24px 0;padding:14px 18px;border-radius:0 12px 12px 0}
+.view-body footer{font-size:13px;line-height:1.6;color:var(--muted)}
+@media(max-width:700px){.links a{min-height:44px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+.legend{display:none}
+.entry{border:1px solid var(--border);border-left:5px solid var(--sf);border-radius:18px;padding:22px 26px;margin:0 0 28px;
+  background:var(--surface);box-shadow:0 10px 30px light-dark(#14354c0d,#0003)}
+.entry h3{font-size:22px;margin:0 0 6px}
+.entry > p{font-size:16px;line-height:1.55;color:var(--ink);max-width:75ch;margin:0 0 18px}
+.progress-controls{display:grid;grid-template-columns:auto minmax(120px,1fr) auto;align-items:center;gap:8px 16px;margin:0 0 20px;
+  font-size:15px;color:var(--ink)}
+.progress-controls p{font-weight:700;margin:0}
+.progress-controls progress{width:100%;height:10px;appearance:none;-webkit-appearance:none;border:0;border-radius:99px;background:var(--border);overflow:hidden}
+.progress-controls progress::-webkit-progress-bar{background:var(--border);border-radius:99px}
+.progress-controls progress::-webkit-progress-value{background:var(--ok);border-radius:99px}
+.progress-controls progress::-moz-progress-bar{background:var(--ok)}
+.progress-controls .reset{min-height:44px;padding:8px 16px;border-radius:999px;border:1px solid var(--border);background:var(--surface);
+  font:inherit;font-size:14px;font-weight:650;color:var(--ink);cursor:pointer}
+.progress-controls span{grid-column:1/-1;flex-basis:auto;font-size:13px;color:var(--muted)}
+/* Vertical numbered stepper, one milestone card per step. */
+.milestones{display:flex;flex-direction:column;gap:16px;grid-template-columns:none}
+.milestone{position:relative;padding:22px 26px 22px 80px;border:1px solid var(--border);border-radius:18px;background:var(--surface)}
+.milestone::before{content:"";position:absolute;left:43px;top:70px;bottom:-17px;width:2px;background:var(--border)}
+.milestone:last-child::before{display:none}
+.milestone .stage-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:0 0 10px}
+.milestone .number{position:absolute;left:24px;top:22px;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;
+  font-size:15px;font-weight:800;letter-spacing:0;color:var(--link);background:var(--surface);border:2px solid var(--link)}
+.milestone .stage-head h3{flex:1 1 260px;margin:0;font-size:21px;line-height:1.3;letter-spacing:-.01em}
+.completion{flex:none;flex-basis:auto;display:inline-flex;align-items:center;gap:10px;min-height:44px;margin:0;padding:6px 18px 6px 12px;
+  border:1.5px solid var(--border);border-radius:999px;font-size:14px;font-weight:650;color:var(--ink);cursor:pointer;background:var(--surface)}
+.completion:hover{border-color:var(--ok)}
+.completion input{width:22px;height:22px;margin:0;accent-color:var(--ok);cursor:pointer}
+.completion:has(input:checked){border-color:var(--ok);background:light-dark(#ecfdf3,#11301e)}
+.completion:has(input:focus-visible){outline:3px solid var(--link);outline-offset:3px}
+.milestone:has(input:checked) .number{background:var(--ok);border-color:var(--ok);color:light-dark(#fff,#052e16)}
+.milestone .component{border:0;border-radius:0;padding:0;margin:0;background:none}
+.component h4{font-size:14px;font-weight:650;color:var(--muted);margin:0 0 4px;align-items:center}
+.component .icon{width:20px;height:20px}
+.component .lab-title{font-size:17px;font-weight:700;color:var(--ink);margin:0 0 6px}
+.component p{font-size:15px;line-height:1.55;color:var(--ink);max-width:75ch;margin:0 0 8px}
+.links a:nth-child(2):not(.extra){border-color:var(--link);background:var(--tint)}
+.caution{font-size:15px;margin:28px 0}
+.crosscut{background:transparent;border:0;padding:0;margin:40px 0 0}
+.crosscut h3{font-size:22px;margin:0 0 4px}
+.crosscut .band-note{font-size:15px;color:var(--muted);margin:0 0 8px}
+.band-grid{display:block}
+details.branch{margin:0}
+details.branch:last-child{border-bottom:1px solid var(--border)}
+details.branch .component{padding:0 0 16px 25px}
+details.branch .component p{font-size:15px}
+.component .scope{font-size:14px!important;line-height:1.5!important;border:0;padding:0;margin:8px 0 0;color:var(--muted)}
+@media(max-width:700px){
+  .entry{padding:18px}
+  .progress-controls{grid-template-columns:1fr auto}.progress-controls progress{grid-column:1/-1;grid-row:2}
+  .milestone{padding:18px 16px 18px 62px}.milestone .number{left:12px;top:18px;width:36px;height:36px}
+  .milestone::before{left:29px;top:62px}
+  .milestone .completion{width:100%;min-height:48px}}
+</style><div class="view-body">
+<!-- Icons: Lucide v1.72.0 (https://lucide.dev), lucide-static npm package.
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+-->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-architecture" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1" /><rect x="2" y="16" width="6" height="6" rx="1" /><rect x="9" y="2" width="6" height="6" rx="1" /><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3" /><path d="M12 12V8" /></symbol><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="m9 14 2 2 4-4" /></symbol><symbol id="i-cortex" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></symbol><symbol id="i-launch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5" /><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09" /><path d="M9 12a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.4 22.4 0 0 1-4 2z" /><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 .05 5 .05" /></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol><symbol id="i-secure-data" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" /><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /><path d="m2 2 20 20" /></symbol><symbol id="i-snowflake-cowork" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" /></symbol><symbol id="i-sql-analysts" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></symbol></svg>
+<main class="shell"><nav class="tabs" role="tablist" aria-label="Learning paths"><button type="button" id="tab-ai" role="tab" aria-controls="ai" aria-selected="true" tabindex="0" data-path="ai">AI & Agents</button></nav><section class="path" id="ai" role="tabpanel" aria-labelledby="tab-ai" tabindex="0"><div class="blueprint">
+<header><div><p class="eyebrow">SNOWFLAKE AI DATA CLOUD / LEARNING PATH</p><h1 aria-level="3">AI & Agents</h1><p class="subtitle">Ground first, configure an agent, then test the quality of its answers.</p></div><span class="badge">2026</span></header>
+<p class="legend">Four milestones, in learning order. Each card keeps its original component icon, color, documentation and mapped exercise.</p>
+<section class="entry" aria-label="Entry lab"><h3>Start here</h3><p>Start by opening Getting Started with Cortex Agents and inspecting its supplied sales data, semantic model and Search tool. Use it as the integrated reference; build grounding skills below before returning to agent setup.</p><a class="btn-primary" href="https://www.snowflake.com/en/developers/guides/getting-started-with-cortex-agents/" target="_blank" rel="noopener noreferrer" title="Getting Started with Cortex Agents">Open the entry lab &rarr;</a><details class="more"><summary>Prerequisite gate <span class="count">what each lab needs</span></summary><div class="body"><p>Entry lab: Cortex Code CLI installed; Snowflake role able to create the required objects and agents; access to Cortex Agents, Search and Analyst. Check feature/model availability for your cloud and region. Use the supplied sample assets, not private business data.</p></div></details></section>
+<div class="progress-controls"><p id="ai-progress" role="status" aria-live="polite" aria-atomic="true">0 of 4 milestones complete</p><progress max="4" value="0" aria-labelledby="ai-progress"></progress><button type="button" class="reset" data-path="ai" aria-label="Reset AI & Agents progress">Reset this path</button><span>Checkmarks are saved in this browser only. Optional branches are not counted.</span></div>
+<ol class="milestones"><li class="milestone"><div class="stage-head"><span class="number">01</span><h3>Give tables meaning</h3><label class="completion"><input type="checkbox" id="ai-step-1" aria-label="Complete Give tables meaning"><span>Complete milestone 1</span></label></div><article class="component" data-source-component="Semantic Views &amp; Cortex Analyst" style="--c:#ef4444">
+<h4><svg class="icon" aria-hidden="true"><use href="#i-sql-analysts"></use></svg><span>Semantic Views &amp; Cortex Analyst</span></h4>
+<p class="lab-title">Getting Started with Semantic View</p>
+<p><strong>What this exercise teaches:</strong> Define analytical meaning with the Semantic View setup lab.</p>
+<div class="links"><a href="https://docs.snowflake.com/en/user-guide/views-semantic/overview" target="_blank" rel="noopener noreferrer" title="Semantic Views &amp; Cortex Analyst - documentation">Docs</a><a href="https://www.snowflake.com/en/developers/guides/snowflake-semantic-view/" target="_blank" rel="noopener noreferrer" title="Getting Started with Semantic View">Hands-on</a></div><details class="more"><summary>Before you start &middot; Completion evidence &middot; Path note</summary><div class="body"><p><strong>Before you start:</strong> Basic SQL and business metrics; check the Semantic View lab&#x27;s data, role and feature requirements.</p><p><strong>Completion evidence:</strong> Explain a metric and its dimensions in the lab semantic view.</p><p><strong>Path note:</strong> Semantic View setup only. The entry agent lab instead uses a YAML semantic model; these assets are not automatically interchangeable.</p></div></details></article></li><li class="milestone"><div class="stage-head"><span class="number">02</span><h3>Ground in documents</h3><label class="completion"><input type="checkbox" id="ai-step-2" aria-label="Complete Ground in documents"><span>Complete milestone 2</span></label></div><article class="component" data-source-component="Cortex Search" style="--c:#eab308">
+<h4><svg class="icon" aria-hidden="true"><use href="#i-search"></use></svg><span>Cortex Search</span></h4>
+<p class="lab-title">Build a RAG Assistant with Cortex Search</p>
+<p><strong>What this exercise teaches:</strong> Retrieval grounding through a RAG assistant example.</p>
+<div class="links"><a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview" target="_blank" rel="noopener noreferrer" title="Cortex Search - documentation">Docs</a><a href="https://www.snowflake.com/en/developers/guides/ask-questions-to-your-own-documents-with-snowflake-cortex-search/" target="_blank" rel="noopener noreferrer" title="Build a RAG Assistant with Cortex Search">Hands-on</a></div><details class="more"><summary>Before you start &middot; Completion evidence &middot; Path note</summary><div class="body"><p><strong>Before you start:</strong> Understand the source text; check Search access, warehouse and document setup in this lab.</p><p><strong>Completion evidence:</strong> Ask a document question and identify the retrieved supporting text.</p><p><strong>Path note:</strong> RAG assistant exercise, not the agent integration step. Structured and document grounding are parallel choices.</p></div></details></article></li><li class="milestone"><div class="stage-head"><span class="number">03</span><h3>Configure and question</h3><label class="completion"><input type="checkbox" id="ai-step-3" aria-label="Complete Configure and question"><span>Complete milestone 3</span></label></div><article class="component" data-source-component="Cortex Agents" style="--c:#ef4444">
+<h4><svg class="icon" aria-hidden="true"><use href="#i-cortex"></use></svg><span>Cortex Agents</span></h4>
+<p class="lab-title">Getting Started with Cortex Agents</p>
+<p><strong>What this exercise teaches:</strong> Orchestrate the entry lab&#x27;s analytical and retrieval tools.</p>
+<div class="links"><a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents" target="_blank" rel="noopener noreferrer" title="Cortex Agents - documentation">Docs</a><a href="https://www.snowflake.com/en/developers/guides/getting-started-with-cortex-agents/" target="_blank" rel="noopener noreferrer" title="Getting Started with Cortex Agents">Hands-on</a></div><details class="more"><summary>Before you start &middot; Completion evidence &middot; Path note</summary><div class="body"><p><strong>Before you start:</strong> Complete the entry lab prerequisites and setup; use its provided semantic model and Search service.</p><p><strong>Completion evidence:</strong> Try structured, document and combined questions; identify which tool supports each answer.</p><p><strong>Path note:</strong> Return to the entry lab for an integrated example, rather than wiring together outputs of the two separate grounding labs. Expedition 2026: Agent Abuse Detection and Agent Trace Intelligence are private preview; Cortex AI Guardrails on gateway traffic is public preview soon; announced, not yet in the public docs.</p></div></details></article></li><li class="milestone"><div class="stage-head"><span class="number">04</span><h3>Evaluate before delivery</h3><label class="completion"><input type="checkbox" id="ai-step-4" aria-label="Complete Evaluate before delivery"><span>Complete milestone 4</span></label></div><article class="component" data-source-component="Agent Evaluation" style="--c:#ef4444">
+<h4><svg class="icon" aria-hidden="true"><use href="#i-check"></use></svg><span>Agent Evaluation</span></h4>
+<p class="lab-title">Getting Started with Cortex Agent Evaluations</p>
+<p><strong>What this exercise teaches:</strong> Evaluate agent behavior and answer quality.</p>
+<div class="links"><a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-evaluations" target="_blank" rel="noopener noreferrer" title="Agent Evaluation - documentation">Docs</a><a href="https://www.snowflake.com/en/developers/guides/getting-started-with-cortex-agent-evaluations/" target="_blank" rel="noopener noreferrer" title="Getting Started with Cortex Agent Evaluations">Hands-on</a></div><details class="more"><summary>Before you start &middot; Completion evidence &middot; Path note</summary><div class="body"><p><strong>Before you start:</strong> Have an agent you can inspect; follow the evaluation lab&#x27;s own agent, dataset, role and feature setup.</p><p><strong>Completion evidence:</strong> Show an evaluation result and explain a failure and the next change to test.</p><p><strong>Path note:</strong> Do not assume the evaluation lab accepts the entry agent unchanged.</p></div></details></article></li></ol>
+<p class="caution"><strong>Learning sequence, not a runnable stack.</strong> Separate labs can use different datasets, objects and runtimes. Do not assume outputs compose. Follow each lab's setup and cleanup; confirm cloud, region, edition, role and feature requirements before spending compute. Completion is self-assessed, not a certification.</p>
+<section class="crosscut" id="ai-branches"><h3>Optional branches</h3><p class="band-note">Choose for your next learning goal; these do not block completion of the four core milestones.</p><div class="band-grid"><details class="more branch"><summary>Business-facing delivery <span class="count">Getting Started with Snowflake CoWork</span></summary><article class="component" data-source-component="Snowflake CoWork" style="--c:#ec4899">
+<h4><svg class="icon" aria-hidden="true"><use href="#i-snowflake-cowork"></use></svg><span>Snowflake CoWork</span></h4>
+<p class="lab-title">Getting Started with Snowflake CoWork</p>
+<p><strong>What this exercise teaches:</strong> Explore the mapped CoWork experience.</p>
+<p><strong>Before you start:</strong> Check the CoWork lab&#x27;s supplied agent, permissions and availability.</p>
+<p><strong>Completion evidence:</strong> Demonstrate a supported question in the lab experience.</p>
+<div class="links"><a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/snowflake-cowork" target="_blank" rel="noopener noreferrer" title="Snowflake CoWork - documentation">Docs</a><a href="https://www.snowflake.com/en/developers/guides/getting-started-with-cowork/" target="_blank" rel="noopener noreferrer" title="Getting Started with Snowflake CoWork">Hands-on</a></div>
+<p class="scope"><strong>Path note:</strong> Delivery exercise with its own setup, not automatic deployment of your agent. Expedition 2026: CoWork Profiles and Snowflake Dashboards are public preview; User Memory is GA; the Async Agent API is GA (announced, not yet in the public docs).</p></article></details><details class="more branch"><summary>Access controls <span class="count">Advanced Data Governance Hands-on Lab</span></summary><article class="component" data-source-component="Masking &amp; Row Access Policies" style="--c:#84cc16">
+<h4><svg class="icon" aria-hidden="true"><use href="#i-secure-data"></use></svg><span>Masking &amp; Row Access Policies</span></h4>
+<p class="lab-title">Advanced Data Governance Hands-on Lab</p>
+<p><strong>What this exercise teaches:</strong> Tag-based masking and row access in a governance lab.</p>
+<p><strong>Before you start:</strong> Check edition, policy privileges and the lab&#x27;s roles and data.</p>
+<p><strong>Completion evidence:</strong> Explain the lab&#x27;s policy behavior for different users.</p>
+<div class="links"><a href="https://docs.snowflake.com/en/user-guide/security-column-intro" target="_blank" rel="noopener noreferrer" title="Masking &amp; Row Access Policies - documentation">Docs</a><a href="https://www.snowflake.com/en/developers/guides/advanced-data-governance-summit-hol/" target="_blank" rel="noopener noreferrer" title="Advanced Data Governance Hands-on Lab">Hands-on</a></div>
+<p class="scope"><strong>Scoped lab:</strong> Tag-based masking and row access policies</p><p class="scope"><strong>Path note:</strong> Use this to learn controls; validate the actual tool execution context separately.</p></article></details><details class="more branch"><summary>Scheduled builder work <span class="count">Cortex Code Automations</span></summary><article class="component" data-source-component="CoCo Automations" style="--c:#ec4899">
+<h4><svg class="icon" aria-hidden="true"><use href="#i-launch"></use></svg><span>CoCo Automations</span></h4>
+<p class="lab-title">Cortex Code Automations</p>
+<p><strong>What this exercise teaches:</strong> Learn the official cloud scheduling walkthrough.</p>
+<p><strong>Before you start:</strong> Check the walkthrough&#x27;s CLI, account and scheduling prerequisites.</p>
+<p><strong>Completion evidence:</strong> Explain how to schedule and inspect a run.</p>
+<div class="links"><a href="https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-automations" target="_blank" rel="noopener noreferrer" title="CoCo Automations - documentation">Docs</a><a href="https://docs.snowflake.com/en/user-guide/cortex-code/cortex-code-automations" target="_blank" rel="noopener noreferrer" title="Cortex Code Automations">Walkthrough</a></div>
+<p class="scope"><strong>Walkthrough:</strong> Official cloud scheduling walkthrough, not a dedicated lab; Snowsight and CLI automations are Snowflake-hosted, distinct from local Desktop automations; docs page still labeled Preview</p><p class="scope"><strong>Path note:</strong> Optional walkthrough, not a dedicated lab or part of the agent runtime.</p></article></details><details class="more branch"><summary>Gateway note <span class="count">Governed model and tool access</span></summary><article class="component announced" data-source-component="Cortex AI Gateway" style="--c:#ef4444">
+<h4><svg class="icon" aria-hidden="true"><use href="#i-secure-data"></use></svg><span>Cortex AI Gateway</span></h4>
+<p class="lab-title">Governed model and tool access</p>
+<p><strong>What it covers:</strong> Observability and cost governance (GA), Tools for admin-managed MCP (public preview) for AI calls; dynamic model routing (private preview) is announced, not yet in the public docs.</p>
+<div class="links"><a href="https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-ai-gateway" target="_blank" rel="noopener noreferrer" title="Cortex AI Gateway - documentation">Docs</a></div>
+<p class="scope"><strong>Expedition 2026. No lab yet.</strong> Status differs per component; check the docs page for each.</p></article></details><details class="more branch"><summary>Meaning note <span class="count">Shared business definitions (public preview soon)</span></summary><article class="component announced" data-source-component="Business Ontology" style="--c:#84cc16">
+<h4><svg class="icon" aria-hidden="true"><use href="#i-architecture"></use></svg><span>Business Ontology</span></h4>
+<p class="lab-title">Shared business definitions (public preview soon)</p>
+<p><strong>What it covers:</strong> Define what business terms mean and see how tables and metrics connect, so Cortex AI answers from approved definitions. Part of Horizon Context; Cortex Sense is also public preview soon.</p>
+<div class="links"><a href="https://docs.snowflake.com/en/user-guide/snowflake-horizon/horizon-context" target="_blank" rel="noopener noreferrer" title="Business Ontology - documentation">Docs</a></div>
+<p class="scope"><strong>Expedition 2026. No lab yet.</strong> Public preview soon; announced, not yet in the public docs; the Docs link covers Horizon Context.</p></article></details></div></section>
+<details class="more foot"><summary>Sources and verification</summary><div class="body"><p>Source mappings checked in the ecosystem page on 27 October 2026; three entry pages re-read for prerequisites. Tutorial code not executed. No duration estimates: no consistent verified timings supplied. Icons: Lucide (ISC License), version 1.72.0, illustrative where generic. Bart Wrobel.</p></div></details>
+</div></section><noscript>Enable JavaScript to switch paths and track completion. The AI & Agents path is shown by default.</noscript></main>
+</div></template></div></div><div class="panel-nav"><button type="button" data-go="connect">Next: Connect &rarr;</button></div></section>
+<section class="part" id="panel-connect" role="tabpanel" aria-labelledby="tab-connect" hidden><div class="part-head"><h2 id="connect-h">How the pieces connect</h2><p class="lead">How semantic views, search, agents and their consumers relate, one component at a time.</p></div><div class="frame"><div id="view-connect"><template shadowrootmode="open"><style>
+:host{color-scheme:light dark;--bg:light-dark(#f4f7fb,#0b1220);--surface:light-dark(#fff,#111a2e);--ink:light-dark(#0f172a,#f8fafc);--muted:light-dark(#475569,#a9b7cb);--border:light-dark(#dbe3ee,#2a3951);--accent:light-dark(#14658a,#71d2f5);--flow:light-dark(#426784,#92c4de);--optional:light-dark(#8057a0,#c3a2e3);--context:light-dark(#926315,#edc074)}
+*{box-sizing:border-box}.view-body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,system-ui,"Segoe UI",sans-serif}.shell{max-width:1440px;margin:auto;padding:20px}button,a{font:inherit}button{cursor:pointer;color:var(--ink);background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:9px 14px}a{color:var(--accent);text-underline-offset:3px}button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline:3px solid #29b5e8;outline-offset:3px}nav{display:flex;flex-wrap:nowrap;gap:8px;align-items:center;margin-bottom:14px}#tabs{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;white-space:nowrap;min-width:0;flex:1 1 auto;scrollbar-width:thin;padding:0 2px}#tabs .tab{flex:none}#tabs .tab:focus-visible{outline-offset:-3px}.tab{padding:9px 7px;font-size:13px}.tab[aria-selected=true]{background:light-dark(#d9f2fc,#14374b);border-color:#29b5e8;font-weight:750}.controls{display:flex;flex:none;gap:8px;margin-left:auto}.sheet{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:16px}h1{font-size:clamp(26px,3vw,38px);letter-spacing:-1px;margin:4px 0 8px}.eyebrow{font-size:11px;color:var(--accent);letter-spacing:1.7px;font-weight:750;margin:0}.intro{color:var(--muted);font-size:14px;line-height:1.55;max-width:1040px;margin:0}.legend{display:flex;flex-wrap:wrap;gap:10px 20px;font-size:12px;margin:16px 0;color:var(--muted)}.legend span{display:flex;align-items:center;gap:7px}.sample{width:28px;border-top:2px solid var(--flow)}.sample.optional{border-top:2px dashed var(--optional)}.sample.context{border-top:2px dotted var(--context)}.hint{font-size:12px;color:var(--muted);margin:8px 0}[hidden]{display:none!important}.graph{display:block;width:100%;max-width:950px;margin:0 auto;height:auto}.node rect{fill:var(--surface);stroke:var(--border);stroke-width:1.4}.node .stripe{stroke:var(--node-color);stroke-width:4}.node text{fill:var(--ink);font-size:16px;font-weight:650}.node .tag{fill:var(--muted);font-size:11px;font-weight:500}.node{cursor:pointer}.edge path{fill:none;stroke:var(--flow);stroke-width:2}.edge.optional path{stroke:var(--optional);stroke-dasharray:7 5}.edge.context path{stroke:var(--context);stroke-dasharray:2 5}.edge text{font-size:12px;font-weight:600;fill:var(--muted);paint-order:stroke;stroke:var(--surface);stroke-width:6px;stroke-linejoin:round}.dim{opacity:.24}.node.selected rect{stroke:#29b5e8;stroke-width:3}.node.neighbor rect{stroke:var(--node-color);stroke-width:2.5}.edge.active path{stroke-width:3.5}.details{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;border-top:1px solid var(--border);padding-top:16px;min-height:110px}.details h2{font-size:19px;margin:0 0 8px}.details p,.details li{font-size:13px;line-height:1.55;color:var(--muted);margin:6px 0}.details ul{padding-left:18px;margin:8px 0}.links{display:flex;flex-wrap:wrap;gap:18px;margin:12px 0;font-size:13px;font-weight:700}.scope{border-left:3px solid #29b5e8;padding-left:12px}.mobile{display:none}.mobile-node{width:100%;text-align:left;display:flex;align-items:center;gap:12px;border-left:4px solid var(--node-color);padding:12px;font-weight:650;min-height:60px}.mobile-node svg{width:26px;height:26px;flex:none;color:var(--node-color)}.mobile-node.selected{border-color:#29b5e8;background:light-dark(#edf7fc,#102737)}.mobile li{margin:0 0 15px}.mobile ol{list-style:none;padding:0;margin:0}.mobile-edges{list-style:none;padding:8px 0 0 14px;margin:0!important;border-left:2px solid var(--flow)}.mobile-edges li{font-size:12px;color:var(--muted);line-height:1.6;margin:3px 0}.mobile-edges .optional{border-left:2px dashed var(--optional);padding-left:8px}.mobile-edges .context{border-left:2px dotted var(--context);padding-left:8px}footer{font-size:11px;line-height:1.5;color:var(--muted);margin-top:16px}footer a{margin-right:14px}.details,.intro,footer{overflow-wrap:anywhere}
+#agents .graph{max-width:1100px}.caption{fill:var(--muted);font-size:13px;font-weight:650}
+:host{--authority:light-dark(#8057a0,#c3a2e3)}.edge.authority path{stroke:var(--authority);stroke-dasharray:8 4}.sample.authority{border-top:2px dashed var(--authority)}
+.annotations{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 12px}.annotations article{border-left:3px solid var(--border);padding-left:10px}.annotations h2{font-size:13px;margin:0 0 5px}.annotations p{font-size:12px;line-height:1.45;color:var(--muted);margin:0}.annotations .links{font-size:11px;margin-top:5px}.verified{font-size:11px;color:var(--muted);margin:6px 0}
+@media(max-width:760px){.annotations{grid-template-columns:1fr}}
+@media(max-width:760px){.shell{padding:12px}.sheet{padding:16px}.controls{margin-left:0}nav{gap:6px;flex-wrap:wrap}#tabs{flex-basis:100%}.tab,button{font-size:12px;padding:9px 11px}.graph{display:none}.mobile{display:block;margin:18px 0}.details{grid-template-columns:1fr;gap:10px}.legend{font-size:11px;gap:10px}.mobile-node.dim{opacity:.55}}
+@media print{nav,.hint{display:none}.dim{opacity:1}}
+
+:host{display:block;color-scheme:inherit;--link:light-dark(#0b6690,#7dd3fc);--btn:light-dark(#086ca1,#7dd3fc);
+  --btn-ink:light-dark(#fff,#06202f);--tint:light-dark(#eef6fb,#132a3b);--ok:light-dark(#15803d,#4ade80)}
+.view-body{background:transparent;color:var(--ink);font-family:inherit;font-size:16px;line-height:1.55}
+.shell{max-width:none;margin:0;padding:0}
+.tabs,.topline,nav[aria-label="Relationship views"] #tabs,#theme{display:none!important}
+.sheet,.blueprint{background:transparent;border:0;border-radius:0;padding:0;box-shadow:none}
+.sheet > header,.blueprint > header{display:none}
+#sheet > header{display:block;margin:0 0 8px}#sheet > header .eyebrow,#heading{display:none}
+a{color:var(--link);font-size:inherit}
+:focus-visible{outline:3px solid var(--link);outline-offset:3px;border-radius:6px}
+.eyebrow{font-size:13px;letter-spacing:.08em}
+/* Disclosure: secondary detail stays one click away. */
+details.more{border-top:1px solid var(--border);margin:16px 0 0}
+details.more > summary{display:block;position:relative;min-height:44px;padding:11px 0 11px 25px;cursor:pointer;
+  list-style:none;font-size:15px;font-weight:650;line-height:1.45;color:var(--ink)}
+details.more > summary::-webkit-details-marker{display:none}
+details.more > summary::before{content:"";position:absolute;left:4px;top:18px;width:8px;height:8px;color:var(--link);
+  border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s}
+details.more[open] > summary::before{transform:rotate(45deg);top:15px}
+details.more > summary:hover{color:var(--link)}
+details.more > summary .count{font-weight:500;color:var(--muted);font-size:14px;margin-left:6px}
+details.more > .body{padding:0 0 8px 25px}
+details.more > .body p,details.more > .body li{font-size:15px;line-height:1.55;color:var(--muted);margin:0 0 10px;max-width:75ch}
+details.more > .body strong{color:var(--ink)}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 22px;border-radius:999px;
+  background:var(--btn);color:var(--btn-ink)!important;font-size:16px!important;font-weight:700;text-decoration:none!important}
+.btn-primary:hover{filter:brightness(1.08)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+.links a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border:1px solid var(--border);
+  border-radius:999px;font-size:14px;font-weight:650;text-decoration:none;background:var(--surface)}
+.links a:hover{border-color:var(--link)}
+.caution{font-size:15px;line-height:1.55;color:var(--muted);margin:24px 0;padding:14px 18px;border-radius:0 12px 12px 0}
+.view-body footer{font-size:13px;line-height:1.6;color:var(--muted)}
+@media(max-width:700px){.links a{min-height:44px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+
+.intro{font-size:16px;line-height:1.55;max-width:75ch}
+.legend{font-size:14px;margin:12px 0}
+.hint.tap{font-size:16px;font-weight:650;color:var(--ink);margin:16px 0 8px}
+#reset{min-height:44px;font-size:14px}
+.details h2{font-size:20px}
+.details p,.details li{font-size:15px;line-height:1.55}
+.details .links,.links{font-size:14px}
+.annotations h2{font-size:16px}.annotations p{font-size:15px;line-height:1.55}.annotations .links{font-size:14px}
+.mobile-edges li{font-size:14px}.caption{font-size:14px}.verified{font-size:13px}
+</style><div class="view-body">
+<!-- Icons: Lucide v1.72.0 (https://lucide.dev), lucide-static npm package.
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+-->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="m9 14 2 2 4-4" /></symbol><symbol id="i-cortex" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 8V4H8" /><rect width="16" height="12" x="4" y="8" rx="2" /><path d="M2 14h2" /><path d="M20 14h2" /><path d="M15 13v2" /><path d="M9 13v2" /></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21 21-4.34-4.34" /><circle cx="11" cy="11" r="8" /></symbol><symbol id="i-secure-data" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49" /><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /><path d="m2 2 20 20" /></symbol><symbol id="i-sno-database" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18" /><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M3 9h18" /><path d="M3 15h18" /></symbol><symbol id="i-snowflake-cowork" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" /></symbol><symbol id="i-sql-analysts" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16" /><path d="M18 17V9" /><path d="M13 17V5" /><path d="M8 17v-3" /></symbol><symbol id="i-unstructured-data" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" /></symbol></svg>
+<main class="shell"><nav aria-label="Relationship views"><div role="tablist" aria-label="Workloads" id="tabs"></div><div class="controls"><button id="reset" type="button">Reset selection</button><button id="theme" type="button" aria-label="Switch color theme">Theme: system</button></div></nav>
+<section class="sheet" id="sheet"><header><p class="eyebrow">SNOWFLAKE / RELATIONSHIPS / 2026</p><h1 aria-level="3" id="heading"></h1><p class="intro" id="intro"></p></header>
+<div class="legend" aria-label="Edge legend"><span><i class="sample"></i>Logical flow / configuration</span><span><i class="sample optional"></i>Optional / alternative</span><span><i class="sample context"></i>Context, not execution</span></div>
+<p class="hint tap">Tap or click a component to see what it connects to. Escape resets.</p>
+<div id="panels"></div><div id="annotations"></div><div class="details" id="details" aria-live="polite"></div>
+<details class="more foot"><summary>About this graph</summary><div class="body"><p>Representative patterns, not exhaustive architecture or feature-availability guarantees. Component labs have separate prerequisites; tutorial code was not executed. Icons and colors copied from the ecosystem source. <span id="aux"></span></p></div></details></section>
+<noscript>This explorer requires JavaScript. Use the accompanying PNGs for static graphs.</noscript></main>
+<script type="application/json" id="relationships">{"agents": {"title": "Agentic Analytics", "note": "Analytical meaning and document retrieval are parallel grounding paths. Arrows show logical grounding, configured tools and delivery, not request timing or physical data movement. Expedition 2026: Cortex AI Gateway observability and cost governance GA; Tools public preview; routing private preview (announced).", "nodes": [{"id": "tables", "sourceComponent": "Snowflake Tables", "label": "Structured tables", "x": 30, "y": 60, "type": "database", "note": "Business data underlying analytical questions.", "scope": "Representative structured source; the linked lab introduces tables.", "icon": "sno-database", "color": "#22c55e", "docs": "https://docs.snowflake.com/en/user-guide/tables-micro-partitions", "lab": "https://www.snowflake.com/en/developers/guides/getting-started-with-snowflake/", "labTitle": "Getting Started with Snowflake"}, {"id": "semantic", "sourceComponent": "Semantic Views & Cortex Analyst", "label": "Semantic Views", "x": 310, "y": 60, "type": "database", "note": "Define business entities, joins and metrics over tables.", "scope": "Exact ecosystem Semantic View lab. This node is separated from Analyst deliberately.", "icon": "sql-analysts", "color": "#ef4444", "docs": "https://docs.snowflake.com/en/user-guide/views-semantic/overview", "lab": "https://www.snowflake.com/en/developers/guides/snowflake-semantic-view/", "labTitle": "Getting Started with Semantic View"}, {"id": "analyst", "sourceComponent": "Semantic Views & Cortex Analyst", "label": "Cortex Analyst", "x": 590, "y": 60, "type": "backend", "note": "Use semantic meaning to generate SQL for analytical questions.", "scope": "Shared source icon/color. Hands-on is a Semantic View setup lab, not full Analyst-to-agent integration.", "icon": "sql-analysts", "color": "#ef4444", "docs": "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-analyst", "lab": "https://www.snowflake.com/en/developers/guides/snowflake-semantic-view/", "labTitle": "Getting Started with Semantic View"}, {"id": "documents", "sourceComponent": "Stages & Directory Tables", "label": "Documents / text", "x": 30, "y": 280, "type": "database", "note": "Prepare searchable text from staged documents.", "scope": "Parsing and chunking are omitted. A stage alone is not a Cortex Search index.", "icon": "unstructured-data", "color": "#22c55e", "docs": "https://docs.snowflake.com/en/user-guide/data-load-dirtables", "lab": "https://www.snowflake.com/en/developers/guides/getting-started-with-unstructured-data/", "labTitle": "Getting Started with Unstructured Data"}, {"id": "search", "sourceComponent": "Cortex Search", "label": "Cortex Search", "x": 590, "y": 280, "type": "backend", "note": "Index and retrieve prepared document text.", "scope": "RAG assistant component lab; configure this search service on the agent separately.", "icon": "search", "color": "#eab308", "docs": "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-search/cortex-search-overview", "lab": "https://www.snowflake.com/en/developers/guides/ask-questions-to-your-own-documents-with-snowflake-cortex-search/", "labTitle": "Build a RAG Assistant with Cortex Search"}, {"id": "agent", "sourceComponent": "Cortex Agents", "label": "Cortex Agents", "x": 900, "y": 170, "type": "backend", "note": "Reason over questions and invoke configured analytical and retrieval tools. Expedition 2026: Agent Abuse Detection, Agent Trace Intelligence private preview; Cortex AI Guardrails public preview soon (announced).", "scope": "An agent may use either tool or both. The arrows mean configured tool relationships, not mandatory calls.", "icon": "cortex", "color": "#ef4444", "docs": "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents", "lab": "https://www.snowflake.com/en/developers/guides/getting-started-with-cortex-agents/", "labTitle": "Getting Started with Cortex Agents", "expedition": {"verified": "2026-11-06", "text": "Expedition 2026: Agent Abuse Detection, Agent Trace Intelligence private preview; Cortex AI Guardrails public preview soon (announced)."}}, {"id": "cowork", "sourceComponent": "Snowflake CoWork", "label": "Snowflake CoWork", "x": 1200, "y": 170, "type": "frontend", "note": "Business-facing experience for interacting with agents. Expedition 2026: CoWork Profiles and Snowflake Dashboards public preview; User Memory GA; Async Agent API GA, Bots private preview soon (announced).", "scope": "CoWork lab; check agent access and account prerequisites.", "icon": "snowflake-cowork", "color": "#ec4899", "docs": "https://docs.snowflake.com/en/user-guide/snowflake-cortex/snowflake-cowork", "lab": "https://www.snowflake.com/en/developers/guides/getting-started-with-cowork/", "labTitle": "Getting Started with Snowflake CoWork", "expedition": {"verified": "2026-11-06", "text": "Expedition 2026: CoWork Profiles and Snowflake Dashboards public preview; User Memory GA; Async Agent API GA, Bots private preview soon (announced)."}}, {"id": "governance", "sourceComponent": "Masking & Row Access Policies", "label": "Governance", "x": 30, "y": 440, "type": "security", "note": "Review privileges and execution context across data and tools.", "scope": "Contextual, not a data-flow stage. The illustrated document-source link does not claim Search re-applies source policies at query time.", "icon": "secure-data", "color": "#84cc16", "docs": "https://docs.snowflake.com/en/user-guide/security-column-intro", "lab": "https://www.snowflake.com/en/developers/guides/advanced-data-governance-summit-hol/", "labTitle": "Advanced Data Governance Hands-on Lab"}, {"id": "evaluation", "sourceComponent": "Agent Evaluation", "label": "Agent Evaluation", "x": 900, "y": 440, "type": "backend", "note": "Test agent answer quality and tool behavior over its lifecycle.", "scope": "Evaluation lab. Contextual assessment, not an execution step required for every answer.", "icon": "check", "color": "#ef4444", "docs": "https://docs.snowflake.com/en/user-guide/snowflake-cortex/cortex-agents-evaluations", "lab": "https://www.snowflake.com/en/developers/guides/getting-started-with-cortex-agent-evaluations/", "labTitle": "Getting Started with Cortex Agent Evaluations"}], "edges": [{"id": "tables--semantic", "from": "tables", "to": "semantic", "label": "models tables", "kind": "flow"}, {"id": "semantic--analyst", "from": "semantic", "to": "analyst", "label": "grounds SQL", "kind": "flow"}, {"id": "documents--search", "from": "documents", "to": "search", "label": "indexes prepared text", "kind": "flow"}, {"id": "analyst--agent", "from": "analyst", "to": "agent", "label": "configured tool", "kind": "flow"}, {"id": "search--agent", "from": "search", "to": "agent", "label": "configured tool", "kind": "flow"}, {"id": "agent--cowork", "from": "agent", "to": "cowork", "label": "available through", "kind": "flow"}, {"id": "governance--documents", "from": "governance", "to": "documents", "label": "access context", "kind": "context"}, {"id": "evaluation--agent", "from": "evaluation", "to": "agent", "label": "assesses behavior", "kind": "context"}], "expedition": {"verified": "2026-11-06", "text": "Expedition 2026: Cortex AI Gateway observability and cost governance GA; Tools public preview; routing private preview (announced)."}}}</script>
+</div></template></div></div><div class="panel-nav"><button type="button" data-go="decide">Back to Decide &#8634;</button></div></section>
+</main>
+<footer class="site"><div class="wrap">
+<div class="next"><a href="https://medium.com/@bart.wrobel/stop-ai-agents-from-giving-confident-wrong-answers-on-your-data-25a4909fbcc0">Read the article<small>The full story on Medium</small></a><a href="../ecosystem-map/snowflake-ecosystem-2026.html?view=ai">See AI and agents on the ecosystem map<small>AI & Agents view</small></a><a href="../index.html">Back to all topic guides<small>One map, a new deep dive every Tuesday</small></a></div>
+<p class="pngs"><strong>PNG downloads</strong><a href="../workload-blueprints/snowflake-workloads-2026-agents.png">Blueprint</a><a href="../decision-guides/snowflake-decisions-2026-ai.png">Decision guide</a><a href="../learning-paths/snowflake-learning-paths-2026-ai.png">Learning path</a><a href="../relationship-graphs/snowflake-relationships-2026-agents-light.png">Graph (light)</a><a href="../relationship-graphs/snowflake-relationships-2026-agents-dark.png">Graph (dark)</a></p>
+<div class="fine"><nav aria-label="Project links"><a href="https://github.com/b-art-b/snowflake-ecosystem-2026">Source on GitHub</a><a href="../THIRD_PARTY_NOTICES.md">Icons in the views: Lucide (ISC)</a></nav>
+<p>Personal project by Bart Wrobel. Opinions are my own; this is not an official Snowflake resource. Verified against public Snowflake documentation on 2026-11-13.</p></div>
+</div></footer>
+<script>window.__topicViews={decide:[function(){(function(){
+const root=document.getElementById('view-decide').shadowRoot;
+const real=document,host=root.host;
+const doc={getElementById:i=>root.getElementById(i),querySelector:s=>root.querySelector(s),
+querySelectorAll:s=>root.querySelectorAll(s),createElement:(...a)=>real.createElement(...a),
+createElementNS:(...a)=>real.createElementNS(...a),createTextNode:t=>real.createTextNode(t),
+addEventListener:(...a)=>root.addEventListener(...a),documentElement:host,body:root,
+get activeElement(){return root.activeElement},get title(){return real.title},set title(v){}};
+const loc={search:'?guide=ai',get href(){return location.href.split('?')[0]+'?guide=ai'}};
+const hist={replaceState(){},pushState(){}};
+(function(document,location,history){
+
+(() => {
+  const guides = [{"key": "ai", "title": "What should ground the answer?", "tab": "AI grounding", "color": "#ef4444", "subtitle": "Start with the evidence the question needs, not the chat interface.", "root": "Which evidence must the answer use?", "choices": [["structured", "Structured business data", "Metrics, relationships and SQL calculations."], ["documents", "Documents / text", "Relevant passages and retrieved context."], ["both", "Both evidence types", "Combine analytical results and document context."]], "children": {}, "defaults": ["both", ""], "sources": ["analyst", "search", "agents"]}];
+  const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+  const keys = guides.map(guide => guide.key);
+  const state = new Map(guides.map(guide => [guide.key, [...guide.defaults]]));
+  let active = keys[0];
+  function validRoot(guide, value) { return guide.choices.some(item => item[0] === value); }
+  function normalize(guide, root, child) {
+    const selected = validRoot(guide, root) ? root : guide.defaults[0];
+    const branch = Object.hasOwn(guide.children, selected) ? guide.children[selected][1] : null;
+    const leaf = branch ? (branch.some(item => item[0] === child) ? child : branch[0][0]) : '';
+    return [selected, leaf];
+  }
+  function syncUrl() {
+    try {
+      const url = new URL(location.href);
+      url.searchParams.set('guide', active);
+      guides.forEach(guide => { const [root, child] = state.get(guide.key); url.searchParams.set(guide.key, root); if (child) url.searchParams.set(guide.key + '-detail', child); else url.searchParams.delete(guide.key + '-detail'); });
+      history.replaceState(null, '', url.href);
+    } catch (error) { /* Report sandboxes may restrict URL mutation; controls still work. */ }
+  }
+  function render(updateUrl = false) {
+    guides.forEach(guide => {
+      const panel = document.getElementById(guide.key);
+      panel.hidden = guide.key !== active;
+      const [root, child] = state.get(guide.key);
+      const leaf = child || root;
+      panel.querySelectorAll('.choice').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.choice === (button.dataset.level === 'root' ? root : child))));
+      panel.querySelectorAll('.followup').forEach(branch => { branch.hidden = branch.dataset.parent !== root; });
+      panel.querySelectorAll('.outcome').forEach(outcome => { outcome.hidden = outcome.dataset.result !== leaf; });
+      const rootLabel = guide.choices.find(item => item[0] === root)[1];
+      const childLabel = child ? guide.children[root][1].find(item => item[0] === child)[1] : '';
+      panel.querySelector('.trace').textContent = 'Your path: ' + rootLabel + (childLabel ? ' → ' + childLabel : '') + ' → recommendation';
+    });
+    tabs.forEach(tab => { const selected = tab.dataset.guide === active; tab.setAttribute('aria-selected', String(selected)); tab.tabIndex = selected ? 0 : -1; });
+    const current = tabs.find(tab => tab.dataset.guide === active), bar = current.parentElement;
+    if (current.offsetLeft < bar.scrollLeft || current.offsetLeft + current.offsetWidth > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = current.offsetLeft - (bar.clientWidth - current.offsetWidth) / 2;
+    const panel = document.getElementById(active);
+    document.title = 'Snowflake Decisions - ' + guides.find(guide => guide.key === active).tab + ' - 2026';
+    document.getElementById('announcement').textContent = 'Recommendation: ' + panel.querySelector('.outcome:not([hidden]) h3').textContent;
+    if (updateUrl) syncUrl();
+  }
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => { active = tab.dataset.guide; render(true); });
+    tab.addEventListener('keydown', event => {
+      let target;
+      if (event.key === 'ArrowRight') target = (index + 1) % tabs.length;
+      if (event.key === 'ArrowLeft') target = (index + tabs.length - 1) % tabs.length;
+      if (event.key === 'Home') target = 0;
+      if (event.key === 'End') target = tabs.length - 1;
+      if (target !== undefined) { event.preventDefault(); active = tabs[target].dataset.guide; tabs[target].focus(); render(true); }
+    });
+  });
+  guides.forEach(guide => document.getElementById(guide.key).querySelectorAll('.choice').forEach(button => button.addEventListener('click', () => {
+    const [root] = state.get(guide.key);
+    state.set(guide.key, normalize(guide, button.dataset.level === 'root' ? button.dataset.choice : root, button.dataset.level === 'child' ? button.dataset.choice : ''));
+    render(true);
+  })));
+  function fromUrl() {
+    const params = new URLSearchParams(location.search);
+    active = keys.includes(params.get('guide')) ? params.get('guide') : keys[0];
+    guides.forEach(guide => state.set(guide.key, params.has(guide.key) ? normalize(guide, params.get(guide.key), params.get(guide.key + '-detail')) : [...guide.defaults]));
+    render();
+  }
+  window.addEventListener('popstate', fromUrl);
+  fromUrl();
+})();
+
+})(doc,loc,hist);
+})();}],build:[function(){(function(){
+const root=document.getElementById('view-build').shadowRoot;
+const real=document,host=root.host;
+const doc={getElementById:i=>root.getElementById(i),querySelector:s=>root.querySelector(s),
+querySelectorAll:s=>root.querySelectorAll(s),createElement:(...a)=>real.createElement(...a),
+createElementNS:(...a)=>real.createElementNS(...a),createTextNode:t=>real.createTextNode(t),
+addEventListener:(...a)=>root.addEventListener(...a),documentElement:host,body:root,
+get activeElement(){return root.activeElement},get title(){return real.title},set title(v){}};
+const loc={search:'?workload=agents',get href(){return location.href.split('?')[0]+'?workload=agents'}};
+const hist={replaceState(){},pushState(){}};
+(function(document,location,history){
+
+(() => {
+  const keys = ['agents'];
+  const bar = document.querySelector('[role="tablist"]');
+  // Scroll only the tab bar horizontally so the active or focused tab is fully visible.
+  function reveal(tab) { const b = bar.getBoundingClientRect(), r = tab.getBoundingClientRect(); if (r.left < b.left + 6) bar.scrollLeft -= b.left + 6 - r.left; else if (r.right > b.right - 6) bar.scrollLeft += r.right - b.right + 6; }
+  const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+  function render(key, updateUrl) {
+    const active = keys.includes(key) ? key : keys[0];
+    keys.forEach(name => { document.getElementById(name).hidden = name !== active; });
+    tabs.forEach(tab => { const selected = tab.dataset.workload === active; tab.setAttribute('aria-selected', String(selected)); tab.tabIndex = selected ? 0 : -1; if (selected) reveal(tab); });
+    document.title = 'Snowflake Workloads - ' + document.getElementById('tab-' + active).textContent + ' - 2026';
+    if (updateUrl) {
+      try { const url = new URL(location.href); url.searchParams.set('workload', active); history.replaceState(null, '', url.href); } catch (error) { /* URL mutation can be restricted in report sandboxes. */ }
+    }
+  }
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => render(tab.dataset.workload, true));
+    tab.addEventListener('focus', () => reveal(tab));
+    tab.addEventListener('keydown', event => {
+      let target;
+      if (event.key === 'ArrowRight') target = (index + 1) % tabs.length;
+      if (event.key === 'ArrowLeft') target = (index + tabs.length - 1) % tabs.length;
+      if (event.key === 'Home') target = 0;
+      if (event.key === 'End') target = tabs.length - 1;
+      if (target !== undefined) { event.preventDefault(); tabs[target].focus(); render(tabs[target].dataset.workload, true); }
+    });
+  });
+  document.querySelectorAll('[data-workload-link]').forEach(anchor => anchor.addEventListener('click', event => { event.preventDefault(); render(anchor.dataset.workloadLink, true); document.getElementById('tab-' + anchor.dataset.workloadLink).focus(); }));
+  function fromUrl() { render(new URLSearchParams(location.search).get('workload'), false); }
+  window.addEventListener('popstate', fromUrl);
+  fromUrl();
+})();
+
+})(doc,loc,hist);
+})();}],learn:[function(){(function(){
+const root=document.getElementById('view-learn').shadowRoot;
+const real=document,host=root.host;
+const doc={getElementById:i=>root.getElementById(i),querySelector:s=>root.querySelector(s),
+querySelectorAll:s=>root.querySelectorAll(s),createElement:(...a)=>real.createElement(...a),
+createElementNS:(...a)=>real.createElementNS(...a),createTextNode:t=>real.createTextNode(t),
+addEventListener:(...a)=>root.addEventListener(...a),documentElement:host,body:root,
+get activeElement(){return root.activeElement},get title(){return real.title},set title(v){}};
+const loc={search:'?path=ai',get href(){return location.href.split('?')[0]+'?path=ai'}};
+const hist={replaceState(){},pushState(){}};
+(function(document,location,history){
+
+(() => {
+  const keys = ['ai'];
+  const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+  function updateProgress(key) {
+    const panel = document.getElementById(key);
+    const count = panel.querySelectorAll('input:checked').length;
+    panel.querySelector('[role="status"]').textContent = count + ' of ' + panel.querySelector('progress').max + ' milestones complete';
+    panel.querySelector('progress').value = count;
+  }
+  keys.forEach(key => {
+    const panel = document.getElementById(key);
+    panel.querySelectorAll('input').forEach(input => {
+      input.checked = false;
+      input.addEventListener('change', () => updateProgress(key));
+    });
+    panel.querySelector('.reset').addEventListener('click', () => {
+      panel.querySelectorAll('input').forEach(input => { input.checked = false; });
+      updateProgress(key);
+    });
+    updateProgress(key);
+  });
+  function render(key, updateUrl) {
+    const active = keys.includes(key) ? key : keys[0];
+    keys.forEach(name => { document.getElementById(name).hidden = name !== active; });
+    tabs.forEach(tab => { const selected = tab.dataset.path === active; tab.setAttribute('aria-selected', String(selected)); tab.tabIndex = selected ? 0 : -1; });
+    document.title = 'Snowflake Learning Paths - ' + document.getElementById('tab-' + active).textContent + ' - 2026';
+    if (updateUrl) {
+      try { const url = new URL(location.href); url.searchParams.set('path', active); history.replaceState(null, '', url.href); } catch (error) { /* Report sandboxes can restrict history mutation. */ }
+    }
+  }
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => render(tab.dataset.path, true));
+    tab.addEventListener('keydown', event => {
+      let target;
+      if (event.key === 'ArrowRight') target = (index + 1) % tabs.length;
+      if (event.key === 'ArrowLeft') target = (index + tabs.length - 1) % tabs.length;
+      if (event.key === 'Home') target = 0;
+      if (event.key === 'End') target = tabs.length - 1;
+      if (target !== undefined) { event.preventDefault(); tabs[target].focus(); tabs[target].scrollIntoView({block: 'nearest', inline: 'nearest'}); render(tabs[target].dataset.path, true); }
+    });
+  });
+  function fromUrl() { render(new URLSearchParams(location.search).get('path'), false); }
+  window.addEventListener('popstate', fromUrl);
+  window.addEventListener('pageshow', event => { if (event.persisted) keys.forEach(key => { document.getElementById(key).querySelectorAll('input').forEach(input => { input.checked = false; }); updateProgress(key); }); });
+  fromUrl();
+})();
+
+})(doc,loc,hist);
+})();},function(){(function(){
+const root=document.getElementById('view-learn').shadowRoot,KEY='snowflake-topic-2026-agents-learning';
+const inputs=[...root.querySelectorAll('input[type=checkbox]')];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(inputs.filter(i=>i.checked).map(i=>i.id)))}catch(e){}};
+const restore=()=>{let ids=[];try{ids=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){}
+inputs.forEach(i=>{const want=ids.includes(i.id);if(i.checked!==want){i.checked=want;i.dispatchEvent(new Event('change'))}})};
+inputs.forEach(i=>i.addEventListener('change',save));
+root.querySelectorAll('.reset').forEach(b=>b.addEventListener('click',()=>setTimeout(save)));
+restore();window.addEventListener('pageshow',e=>{if(e.persisted)restore()});
+})();}],connect:[function(){(function(){
+const root=document.getElementById('view-connect').shadowRoot;
+const real=document,host=root.host;
+const doc={getElementById:i=>root.getElementById(i),querySelector:s=>root.querySelector(s),
+querySelectorAll:s=>root.querySelectorAll(s),createElement:(...a)=>real.createElement(...a),
+createElementNS:(...a)=>real.createElementNS(...a),createTextNode:t=>real.createTextNode(t),
+addEventListener:(...a)=>root.addEventListener(...a),documentElement:host,body:root,
+get activeElement(){return root.activeElement},get title(){return real.title},set title(v){}};
+const loc={search:'?view=agents',get href(){return location.href.split('?')[0]+'?view=agents'}};
+const hist={replaceState(){},pushState(){}};
+(function(document,location,history){
+
+(() => {
+const graphs=JSON.parse(document.getElementById('relationships').textContent),keys=Object.keys(graphs),tabs=document.getElementById('tabs'),panels=document.getElementById('panels'),detail=document.getElementById('details');
+const NS='http://www.w3.org/2000/svg';let current='agents',currentForRender='agents',selected=null;
+function el(tag,attrs={},text){const element=document.createElement(tag);Object.entries(attrs).forEach(([key,value])=>element.setAttribute(key,value));if(text!==undefined)element.textContent=text;return element}
+function svgEl(tag,attrs={},text){const element=document.createElementNS(NS,tag);Object.entries(attrs).forEach(([key,value])=>element.setAttribute(key,value));if(text!==undefined)element.textContent=text;return element}
+function icon(n){const svg=svgEl('svg',{'aria-hidden':'true',viewBox:'0 0 24 24'});svg.append(svgEl('use',{href:'#i-'+n.icon}));return svg}
+function link(url,text,title){return el('a',{href:url,target:'_blank',rel:'noopener noreferrer',title:title||text},text)}
+function position(e,nodes){if(e.route)return {path:'M'+e.route.map(point=>point.join(',')).join(' L'),lx:e.lx,ly:e.ly};const a=nodes.find(n=>n.id===e.from),b=nodes.find(n=>n.id===e.to),w=180,h=78;let start,end,path,lx,ly;const graph=graphs[currentForRender];const outgoing=graph.edges.filter(item=>item.from===a.id&&nodes.find(n=>n.id===item.to).x!==a.x),incoming=graph.edges.filter(item=>item.to===b.id&&nodes.find(n=>n.id===item.from).x!==b.x);const port=(items)=>items.length>1?16+items.findIndex(item=>item.id===e.id)*(h-32)/(items.length-1):h/2;
+ if(a.x===b.x){const down=b.y>a.y;start=[a.x+w/2,a.y+(down?h:0)];end=[b.x+w/2,b.y+(down?0:h)];path=`M${start} L${end}`;lx=start[0]+9;ly=(start[1]+end[1])/2;}
+ else {start=[a.x+w,a.y+port(outgoing)];end=[b.x,b.y+port(incoming)];const middle=(start[0]+end[0])/2+(end[1]===start[1]?0:(end[1]>start[1]?12:-12));path=`M${start} H${middle} V${end[1]} H${end[0]}`;lx=middle;ly=(start[1]+end[1])/2-9;if(start[1]===end[1])ly=start[1]-10;}
+ return {path,lx,ly};}
+keys.forEach((key,index)=>{currentForRender=key;const graph=graphs[key];const tab=el('button',{type:'button',role:'tab',id:'tab-'+key,'aria-controls':key,'aria-selected':'false',tabindex:'-1',class:'tab'},graph.title);tabs.append(tab);tab.addEventListener('click',()=>show(key));tab.addEventListener('keydown',event=>{let target;if(event.key==='ArrowRight')target=(index+1)%keys.length;if(event.key==='ArrowLeft')target=(index+keys.length-1)%keys.length;if(event.key==='Home')target=0;if(event.key==='End')target=keys.length-1;if(target!==undefined){event.preventDefault();show(keys[target]);document.getElementById('tab-'+keys[target]).focus();}});
+ const panel=el('section',{id:key,role:'tabpanel','aria-labelledby':'tab-'+key,hidden:''});const svg=svgEl('svg',{class:'graph',viewBox:graph.view?'0 0 '+graph.view.w+' '+graph.view.h:'0 0 '+(key==='agents'?1440:1240)+' '+(key===null?570:key===null?440:key===null?420:550),role:'group','aria-label':graph.title+' directed relationship graph'});const defs=svgEl('defs');['flow','optional','context','authority'].forEach(kind=>{const marker=svgEl('marker',{id:key+'-'+kind,markerWidth:8,markerHeight:8,refX:7,refY:4,orient:'auto',markerUnits:'userSpaceOnUse'});marker.append(svgEl('path',{d:'M0,0 L8,4 L0,8 Z',fill:'var(--'+kind+')'}));defs.append(marker)});svg.append(defs);if(key===null){[['Snowflake catalog owns metadata',40],['External REST catalog owns metadata',250]].forEach(([text,y])=>svg.append(svgEl('text',{x:30,y,fill:'var(--muted)','font-size':16,'font-weight':650},text)))}if(graph.view)graph.view.captions.forEach(([text,x,y])=>svg.append(svgEl('text',{x,y,class:'caption'},text)));
+ graph.edges.forEach(e=>{const p=position(e,graph.nodes),group=svgEl('g',{class:'edge '+e.kind,'data-edge':e.id});group.append(svgEl('title',{},graph.nodes.find(n=>n.id===e.from).label+' '+e.label+' '+graph.nodes.find(n=>n.id===e.to).label));group.append(svgEl('path',{d:p.path,'marker-end':`url(#${key}-${e.kind})`}));const label=svgEl('text',{x:p.lx,y:p.ly,'text-anchor':e.anchor?e.anchor:graph.nodes.find(n=>n.id===e.from).x===graph.nodes.find(n=>n.id===e.to).x?'start':'middle'});const fromNode=graph.nodes.find(n=>n.id===e.from),toNode=graph.nodes.find(n=>n.id===e.to);const parts=e.label.split(' '),labelLines=[];let labelLine='';const limit=key===null?14:key==='agents'&&fromNode.x!==toNode.x?14:fromNode.x!==toNode.x&&Math.abs(toNode.x-fromNode.x)<300?11:24;parts.forEach(word=>{if((labelLine+' '+word).trim().length>limit){labelLines.push(labelLine);labelLine=word}else labelLine=(labelLine+' '+word).trim()});if(labelLine)labelLines.push(labelLine);if(e.lines)e.lines.forEach((text,index)=>label.append(svgEl('tspan',{x:p.lx,dy:index===0?0:17},text)));else labelLines.forEach((text,index)=>label.append(svgEl('tspan',{x:p.lx,dy:index===0?-(labelLines.length-1)*14:14},text)));group.append(label);svg.append(group)});
+ const mobile=el('div',{class:'mobile'}),list=el('ol');
+ graph.nodes.forEach(n=>{const group=svgEl('g',{class:'node','data-node':n.id,transform:`translate(${n.x},${n.y})`,tabindex:0,role:'button','aria-label':n.label,'aria-pressed':'false',style:'--node-color:'+n.color});group.append(svgEl('rect',{width:180,height:78,rx:10}));group.append(svgEl('path',{class:'stripe',d:'M1,10 V68'}));const mark=icon(n);mark.setAttribute('x',10);mark.setAttribute('y',12);mark.setAttribute('width',24);mark.setAttribute('height',24);mark.style.color=n.color;group.append(mark);
+ const words=n.label.split(' '),lines=[];let line='';words.forEach(word=>{if((line+' '+word).trim().length>(key===null?14:graph.view?15:15)){lines.push(line);line=word}else line=(line+' '+word).trim()});if(line)lines.push(line);lines.forEach((text,i)=>group.append(svgEl('text',{x:43,y:graph.view?22+i*17:24+i*19},text)));group.append(svgEl('text',{x:12,y:graph.view?70:66,class:'tag'},graph.edges.filter(e=>e.from===n.id||e.to===n.id).length+' direct relationships'));svg.append(group);
+ const item=el('li'),button=el('button',{type:'button',class:'mobile-node','data-node':n.id,'aria-pressed':'false',style:'--node-color:'+n.color});button.append(icon(n),el('span',{},n.label));item.append(button);const rels=el('ul',{class:'mobile-edges'});graph.edges.filter(e=>e.from===n.id).forEach(e=>{const target=graph.nodes.find(node=>node.id===e.to);rels.append(el('li',{'data-edge':e.id,class:e.kind},e.label+' → '+target.label+(e.kind==='flow'?'':' ['+e.kind+']')))});if(rels.children.length)item.append(rels);list.append(item);
+ [group,button].forEach(control=>{control.addEventListener('click',()=>select(n.id));control.addEventListener('focus',()=>select(n.id));control.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();select(n.id)}})});
+ });mobile.append(list);panel.append(svg,mobile);panels.append(panel);
+});
+function select(id){selected=id;const graph=graphs[current],node=graph.nodes.find(n=>n.id===id),edges=graph.edges.filter(e=>e.from===id||e.to===id),neighbors=new Set(edges.flatMap(e=>[e.from,e.to]));document.querySelectorAll('#'+current+' [data-node]').forEach(control=>{const active=control.dataset.node===id;control.classList.toggle('selected',active);control.classList.toggle('neighbor',!active&&neighbors.has(control.dataset.node));control.classList.toggle('dim',!neighbors.has(control.dataset.node));control.setAttribute('aria-pressed',String(active))});document.querySelectorAll('#'+current+' [data-edge]').forEach(control=>{const active=edges.some(e=>e.id===control.dataset.edge);control.classList.toggle('active',active);control.classList.toggle('dim',!active)});
+ detail.replaceChildren();const card=el('article');card.append(el('h2',{},node.label),el('p',{},node.note));const links=el('div',{class:'links'});links.append(link(node.docs,'Docs',node.label+' documentation'),link(node.lab,'Hands-on',node.labTitle));card.append(links,el('p',{class:'scope'},'Lab / scope: '+node.scope));const relations=el('article');relations.append(el('h2',{},'Immediate relationships'));const list=el('ul');edges.forEach(e=>list.append(el('li',{},graph.nodes.find(n=>n.id===e.from).label+' → '+e.label+' → '+graph.nodes.find(n=>n.id===e.to).label+(e.kind==='flow'?'':' ('+e.kind+')'))));relations.append(list);detail.append(card,relations);}
+function reset(){selected=null;document.querySelectorAll('.selected,.neighbor,.dim,.active').forEach(control=>control.classList.remove('selected','neighbor','dim','active'));document.querySelectorAll('[data-node]').forEach(control=>control.setAttribute('aria-pressed','false'));detail.replaceChildren();if(current===null)return;const summary=el('article');summary.append(el('h2',{},'Explore '+graphs[current].title),el('p',{},'Click or Tab to a component. Its card shows documentation, a hands-on lab and the precise scope of that example.'));const meaning=el('article');meaning.append(el('h2',{},'Read the relationships'),el('p',{},'Solid arrows show logical data, grounding or configuration relationships. Dashed arrows are choices. Dotted arrows are context, not execution steps.'));detail.append(summary,meaning);}
+function show(key){current=keys.includes(key)?key:'agents';document.getElementById('sheet').dataset.view=current;keys.forEach(k=>{document.getElementById(k).hidden=k!==current;const tab=document.getElementById('tab-'+k);tab.setAttribute('aria-selected',String(k===current));tab.tabIndex=k===current?0:-1;if(k===current)tab.scrollIntoView({block:'nearest',inline:'nearest'})});document.getElementById('heading').textContent=graphs[current].title;document.getElementById('intro').textContent=graphs[current].note;const annotationHost=document.getElementById('annotations');annotationHost.replaceChildren();if(current===null){const grid=el('div',{class:'annotations'});graphs[current].annotations.forEach(item=>{const card=el('article');card.append(el('h2',{},item.title),el('p',{},item.text));const links=el('div',{class:'links'});item.docs.forEach((url,index)=>links.append(link(url,'Docs '+(index+1))));card.append(links);grid.append(card)});annotationHost.append(grid,el('p',{class:'verified'},'Documentation verified 28 Oct 2026. Labs read, not executed.'))}const legend=document.querySelector('.legend');legend.replaceChildren();(current===null?[['authority','Metadata authority / discovery'],['flow','Query / REST access (qualified)'],['context','Storage / preview notes below']]:[['flow','Logical flow / configuration'],['optional','Optional / alternative'],['context','Context, not execution']]).forEach(([kind,text])=>{const entry=el('span');entry.append(el('i',{class:'sample '+kind}),document.createTextNode(text));legend.append(entry)});document.getElementById('aux').replaceChildren(graphs[current].view?el('span',{},'Primary view; no supplementary diagram.'):current===null?el('span',{},'Primary Iceberg view; no supplementary diagram.'):current===null?el('span',{},'Batch supplementary Archify layout did not pass; use this primary graph.'):el('span',{},'Primary view; no supplementary diagram.'));reset();}
+document.getElementById('reset').addEventListener('click',reset);document.addEventListener('keydown',event=>{if(event.key==='Escape')reset()});const themes=['system','light','dark'];let theme=0;document.getElementById('theme').addEventListener('click',()=>{theme=(theme+1)%themes.length;document.documentElement.style.colorScheme=themes[theme]==='system'?'light dark':themes[theme];document.getElementById('theme').textContent='Theme: '+themes[theme]});show(new URLSearchParams(location.search).get('view')||'agents');
+})();
+
+})(doc,loc,hist);
+})();}]};</script>
+<script>
+(function(){
+const control=document.getElementById('theme');
+let dark=window.matchMedia('(prefers-color-scheme: dark)').matches;
+(function(){var k='topic-width',w=document.getElementById('width'),wide=false;try{wide=localStorage.getItem(k)==='wide'}catch(e){}function set(){document.documentElement.dataset.width=wide?'wide':'standard';w.textContent=wide?'Standard width':'Wide view';w.setAttribute('aria-pressed',String(wide));window.dispatchEvent(new Event('resize'))}w.addEventListener('click',function(){wide=!wide;try{localStorage.setItem(k,wide?'wide':'standard')}catch(e){}set()});set()})();
+function apply(){document.documentElement.dataset.theme=dark?'dark':'light';document.documentElement.style.colorScheme=dark?'dark':'light';control.textContent=dark?'Use light theme':'Use dark theme';}
+control.hidden=false;apply();control.addEventListener('click',()=>{dark=!dark;apply();});
+const tabs=[...document.querySelectorAll('[role=tab]')],keys=tabs.map(t=>t.dataset.tab),started={};
+function key(){const k=location.hash.slice(1);return keys.includes(k)?k:'decide';}
+function show(k,scroll){
+  tabs.forEach(t=>{const on=t.dataset.tab===k;t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;document.getElementById(t.getAttribute('aria-controls')).hidden=!on;});
+  /* Views run their scripts the first time they are visible, so layout is measured on a shown tree. */
+  if(!started[k]){started[k]=true;(window.__topicViews[k]||[]).forEach(f=>{try{f()}catch(e){console.error(e)}});}
+  window.dispatchEvent(new Event('resize'));
+  /* Keep the panel heading fully below the sticky tab bar. */
+  if(scroll){const h=document.getElementById(k+'-h'),bar=document.querySelector('.tabbar');
+    window.scrollTo(0,Math.max(document.querySelector('header.hero').offsetHeight,h.getBoundingClientRect().top+scrollY-bar.offsetHeight-24));}
+}
+function go(k,focus){if('#'+k!==location.hash)history.pushState(null,'','#'+k);show(k,true);if(focus)tabs[keys.indexOf(k)].focus();}
+tabs.forEach((t,i)=>{t.addEventListener('click',()=>go(t.dataset.tab));t.addEventListener('keydown',e=>{
+  const n={ArrowRight:(i+1)%4,ArrowLeft:(i+3)%4,Home:0,End:3}[e.key];if(n===undefined)return;e.preventDefault();go(keys[n],true);});});
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+window.addEventListener('popstate',()=>show(key(),true));window.addEventListener('hashchange',()=>show(key(),true));
+show(key(),false);
+})();
+</script>
+</body>
+</html>
